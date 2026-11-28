@@ -9,6 +9,7 @@ import { computeFocusSeconds } from './sessions';
 import { dayKey, minutesOfDay, parseHm, safeTimeZone, weekdayIn, wideRange } from '../utils/time';
 import { sendWeeklyReport } from './social/report';
 import { checkNewRelease } from './releaseWatch';
+import { checkExtensionTokenAlerts, checkFeedbackBugAlerts } from './adminAlerts';
 
 /**
  * Bộ nhắc chạy mỗi phút (trong cùng process API).
@@ -155,6 +156,7 @@ async function breakReminders(now: Date) {
 let timer: NodeJS.Timeout | null = null;
 let running = false;
 
+/** Chạy mỗi phút: nhắc lịch học, nghỉ Pomodoro, task sắp hết hạn */
 export async function tick(now = new Date()) {
   if (running) return;
   running = true;
@@ -167,13 +169,50 @@ export async function tick(now = new Date()) {
   }
 }
 
+let dailyTimer: NodeJS.Timeout | null = null;
+let dailyRunning = false;
+
+/**
+ * Chạy mỗi ngày lúc 09:00 giờ Việt Nam:
+ * - Kiểm tra token extension sắp/đã hết hạn → báo admin
+ * - Digest bug chưa fix từ feedback → báo admin
+ */
+async function dailyAdminAlerts() {
+  if (dailyRunning) return;
+  dailyRunning = true;
+  try {
+    await Promise.all([
+      checkExtensionTokenAlerts().catch((e) => console.warn('[adminAlerts:token]', (e as Error).message)),
+      checkFeedbackBugAlerts().catch((e) => console.warn('[adminAlerts:feedback]', (e as Error).message)),
+    ]);
+  } finally {
+    dailyRunning = false;
+  }
+}
+
+/** Trả về true nếu đang trong cửa sổ 2 phút của 09:00 giờ Việt Nam */
+function isAdminAlertWindow(now: Date): boolean {
+  const m = minutesOfDay(now, 'Asia/Ho_Chi_Minh');
+  return near(m, 9 * 60); // 09:00
+}
+
 export function startScheduler() {
   if (!env.enableScheduler || timer) return;
+
+  // Nhắc lịch người dùng: mỗi phút
   timer = setInterval(() => void tick(), 60_000);
   console.log('[scheduler] Bộ nhắc lịch đã chạy (mỗi phút)');
+
+  // Cảnh báo admin: kiểm tra mỗi phút nhưng chỉ chạy logic ở khung giờ 09:00 VN
+  dailyTimer = setInterval(() => {
+    if (isAdminAlertWindow(new Date())) void dailyAdminAlerts();
+  }, 60_000);
+  console.log('[scheduler] Cảnh báo admin đã đăng ký (09:00 mỗi ngày)');
 }
 
 export function stopScheduler() {
   if (timer) clearInterval(timer);
   timer = null;
+  if (dailyTimer) clearInterval(dailyTimer);
+  dailyTimer = null;
 }

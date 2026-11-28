@@ -10,6 +10,8 @@ import { AIUsageModel } from '../models/AI';
 import { ChatMessageModel, ChatModel, ClassModel, ExamModel, FEEDBACK_STATUSES, FeedbackModel, RoomModel } from '../models/Social';
 import { AuthSessionModel } from '../models/AuthSession';
 import { notify } from '../services/notifications';
+import { ADMIN_ALERT_TYPES, AdminAlertSettingModel } from '../models/AdminAlert';
+import { getExtensionTokenAlerts, checkExtensionTokenAlerts, checkFeedbackBugAlerts } from '../services/adminAlerts';
 import type { Model } from 'mongoose';
 import { dayKey, lastDayKeys } from '../utils/time';
 import { sentryEnabled } from '../services/sentry';
@@ -401,6 +403,115 @@ router.post(
       for (const id of ids) await notify(id, { type: 'system', title: data.title, body: data.body, data: data.link ? { link: data.link } : {}, dedupeKey: `${key}:${id}` }).catch(() => undefined);
     })();
     res.json({ ok: true, recipients: ids.length });
+  }),
+);
+
+/* ======================= Cảnh báo Admin (Alert Settings) ======================= */
+
+/**
+ * GET /admin/alerts/settings
+ * Lấy cài đặt bật/tắt từng loại cảnh báo admin.
+ * Chỉ admin mới xem được.
+ */
+router.get(
+  '/alerts/settings',
+  requireAdmin,
+  ah(async (_req, res) => {
+    const rows = await AdminAlertSettingModel.find({}).lean();
+    // Điền mặc định cho loại chưa có setting
+    const result = ADMIN_ALERT_TYPES.map((alertType) => {
+      const found = rows.find((r) => r.alertType === alertType);
+      return { alertType, enabled: found ? found.enabled : true };
+    });
+    res.json({ settings: result });
+  }),
+);
+
+/**
+ * PATCH /admin/alerts/settings/:alertType
+ * Bật / tắt một loại cảnh báo admin.
+ * Chỉ admin mới thay đổi được.
+ */
+router.patch(
+  '/alerts/settings/:alertType',
+  requireAdmin,
+  ah(async (req, res) => {
+    const alertType = parse(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (z.enum(ADMIN_ALERT_TYPES as any) as unknown) as z.ZodEnum<[string, ...string[]]>,
+      req.params.alertType,
+    );
+    const { enabled } = parse(z.object({ enabled: z.boolean() }), req.body);
+    const doc = await AdminAlertSettingModel.findOneAndUpdate(
+      { alertType },
+      { enabled, updatedBy: uid(req) },
+      { upsert: true, new: true },
+    );
+    res.json({ setting: { alertType: doc.alertType, enabled: doc.enabled } });
+  }),
+);
+
+/**
+ * GET /admin/alerts/extension-tokens
+ * Danh sách token extension đang theo dõi (sắp hết hạn / đã hết hạn / chưa reset).
+ * Chỉ admin. KHÔNG trả về giá trị token thực để bảo mật.
+ */
+router.get(
+  '/alerts/extension-tokens',
+  requireAdmin,
+  ah(async (req, res) => {
+    const { resolved } = parse(z.object({ resolved: z.coerce.boolean().default(false) }), req.query);
+    const items = await getExtensionTokenAlerts(resolved);
+    const now = new Date();
+    res.json({
+      items: items.map((t) => ({
+        id: String(t._id),
+        userId: String(t.user),
+        userName: t.userName,
+        // Email ẩn một phần để bảo mật
+        userEmail: t.userEmail ? t.userEmail.replace(/(.{2}).+(@.+)/, '$1***$2') : '',
+        issuedAt: t.issuedAt,
+        expiresAt: t.expiresAt,
+        resolvedAt: t.resolvedAt,
+        lastAlertedAt: t.lastAlertedAt,
+        lastAlertPhase: t.lastAlertPhase,
+        status: t.resolvedAt
+          ? 'resolved'
+          : t.expiresAt <= now
+            ? 'expired'
+            : t.expiresAt <= new Date(now.getTime() + 3 * 86_400_000)
+              ? 'warning'
+              : 'ok',
+        daysUntilExpiry: Math.ceil((t.expiresAt.getTime() - now.getTime()) / 86_400_000),
+      })),
+    });
+  }),
+);
+
+/**
+ * POST /admin/alerts/extension-tokens/check-now
+ * Chạy ngay job kiểm tra token (không đợi tới 09:00).
+ * Dùng để test hoặc khi admin muốn kiểm tra thủ công.
+ */
+router.post(
+  '/alerts/extension-tokens/check-now',
+  requireAdmin,
+  ah(async (_req, res) => {
+    void checkExtensionTokenAlerts().catch((e) => console.warn('[adminAlerts:token:manual]', (e as Error).message));
+    res.json({ ok: true, message: 'Đang kiểm tra token trong nền...' });
+  }),
+);
+
+/**
+ * POST /admin/alerts/feedback-bugs/check-now
+ * Chạy ngay job gửi digest bug chưa fix.
+ */
+router.post(
+  '/alerts/feedback-bugs/check-now',
+  requireAdmin,
+  ah(async (_req, res) => {
+    void checkFeedbackBugAlerts().catch((e) => console.warn('[adminAlerts:feedback:manual]', (e as Error).message));
+    res.json({ ok: true, message: 'Đang gửi digest bug trong nền...' });
   }),
 );
 

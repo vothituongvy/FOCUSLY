@@ -1695,5 +1695,7 @@
  "Đã chặn {0}": "Blocked {0}",
  "Đã hiểu": "Got it",
  "Đã lưu ảnh vào Thư viện ảnh (FOCUSLY)": "Saved to Photos (FOCUSLY)",
- "Đã sao chép": "Copied"
+ "Đã sao chép": "Copied",
+ "Tiện ích trình duyệt (máy tính)": "Browser extension (computer)",
+ "Để chặn website trên máy tính (kể cả khi bắt đầu phiên trên điện thoại), mở web FOCUSLY bằng Chrome hoặc Edge → bấm ảnh đại diện góc trên bên phải → Focus Shield → bấm \"Tải extension\", giải nén, mở chrome://extensions bật Chế độ dành cho nhà phát triển → \"Tải tiện ích đã giải nén\", tải lại trang web rồi bấm \"Kết nối extension với tài khoản\".": "To block websites on a computer (even when starting a session on your phone), open FOCUSLY on Chrome or Edge → click your avatar in the top right → Focus Shield → click \"Download extension\", unzip it, open chrome://extensions and enable Developer mode → \"Load unpacked\", reload the web page and click \"Link the extension to your account\"."
 }

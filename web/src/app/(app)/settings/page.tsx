@@ -405,7 +405,7 @@ function ShieldTab({ user }: { user: User }) {
       </div>
 
       <div className="card col" style={{ boxShadow: 'none' }}>
-        <h3>Chrome Extension</h3>
+        <h3>{tr('Tiện ích trình duyệt (Chrome / Edge Extension)')}</h3>
         <p className="small muted">
           {tr('Extension chặn các website trong Block List khi phiên học đang chạy – kể cả khi bạn bắt đầu phiên trên điện thoại (Device Sync).')}
         </p>
@@ -425,9 +425,9 @@ function ShieldTab({ user }: { user: User }) {
           <div className="col" style={{ gap: 8 }}>
             <p className="small">{tr('Chưa phát hiện extension trên trình duyệt này. Cài theo 4 bước:')}</p>
             <ol className="small" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
-              <li>{tr('Tải file focusly-extension.zip và giải nén.')}</li>
-              <li>{tr('Mở chrome://extensions, bật "Chế độ dành cho nhà phát triển" (góc trên bên phải).')}</li>
-              <li>{tr('Bấm "Tải tiện ích đã giải nén" và chọn thư mục focusly-extension vừa giải nén.')}</li>
+              <li>{tr('Bấm "Tải extension" bên dưới để tải file focusly-extension.zip rồi giải nén.')}</li>
+              <li>{tr('Mở chrome://extensions (hoặc edge://extensions), bật "Chế độ dành cho nhà phát triển" (góc trên bên phải).')}</li>
+              <li>{tr('Bấm "Tải tiện ích đã giải nén" và chọn thư mục vừa giải nén (chứa file manifest.json).')}</li>
               <li>{tr('Tải lại trang này rồi bấm "Kết nối extension với tài khoản".')}</li>
             </ol>
             <div className="row">
@@ -437,17 +437,20 @@ function ShieldTab({ user }: { user: User }) {
             </div>
           </div>
         ) : (
-          <div className="row">
-            <button
-              className="btn secondary"
-              onClick={async () => {
-                const { token } = await post<{ token: string }>('/shield/extension-token');
-                const r = await connectExtension(API_URL, token);
-                setExt(r?.ok ? 'connected' : 'installed');
-              }}
-            >
-              {ext === 'connected' ? tr('✓ Đã kết nối – kết nối lại') : tr('Kết nối extension với tài khoản')}
-            </button>
+          <div className="col" style={{ gap: 8 }}>
+            <p className="small muted">{tr('✓ Đã phát hiện extension trên trình duyệt này.')}</p>
+            <div className="row">
+              <button
+                className="btn secondary"
+                onClick={async () => {
+                  const { token } = await post<{ token: string }>('/shield/extension-token');
+                  const r = await connectExtension(API_URL, token);
+                  setExt(r?.ok ? 'connected' : 'installed');
+                }}
+              >
+                {ext === 'connected' ? tr('✓ Đã kết nối – kết nối lại') : tr('Kết nối extension với tài khoản')}
+              </button>
+            </div>
           </div>
         )}
       </div>

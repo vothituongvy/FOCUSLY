@@ -1633,5 +1633,11 @@
  "Đã chặn {0}": "Blocked {0}",
  "Đã hiểu": "Got it",
  "Đã lưu ảnh vào Thư viện ảnh (FOCUSLY)": "Saved to Photos (FOCUSLY)",
- "Đã sao chép": "Copied"
+ "Đã sao chép": "Copied",
+ "Tiện ích trình duyệt (Chrome / Edge Extension)": "Browser extension (Chrome / Edge Extension)",
+ "Bấm \"Tải extension\" bên dưới để tải file focusly-extension.zip rồi giải nén.": "Click \"Download extension\" below to download focusly-extension.zip and unzip it.",
+ "Mở chrome://extensions (hoặc edge://extensions), bật \"Chế độ dành cho nhà phát triển\" (góc trên bên phải).": "Open chrome://extensions (or edge://extensions) and turn on \"Developer mode\" (top right).",
+ "Bấm \"Tải tiện ích đã giải nén\" và chọn thư mục vừa giải nén (chứa file manifest.json).": "Click \"Load unpacked\" and pick the unzipped folder (containing manifest.json).",
+ "✓ Đã phát hiện extension trên trình duyệt này.": "✓ Extension detected in this browser.",
+ "Cài đặt & kết nối": "Install & connect"
 }

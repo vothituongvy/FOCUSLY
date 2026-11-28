@@ -423,6 +423,12 @@ export function ShieldSettingsScreen() {
         onChange={setAllowList}
         placeholder="vd: wikipedia.org"
       />
+      <Card>
+        <H3>{tr('Tiện ích trình duyệt (máy tính)')}</H3>
+        <Muted>
+          {tr('Để chặn website trên máy tính (kể cả khi bắt đầu phiên trên điện thoại), mở web FOCUSLY bằng Chrome hoặc Edge → bấm ảnh đại diện góc trên bên phải → Focus Shield → bấm "Tải extension", giải nén, mở chrome://extensions bật Chế độ dành cho nhà phát triển → "Tải tiện ích đã giải nén", tải lại trang web rồi bấm "Kết nối extension với tài khoản".')}
+        </Muted>
+      </Card>
       <Muted style={{ fontSize: 12 }}>
         {tr('Lưu ý: trên Android, việc chặn ứng dụng khác cần quyền hệ thống đặc biệt (Accessibility/Usage Access) – dự kiến ở giai đoạn sau. Phiên bản hiện tại phát hiện khi bạn rời FOCUSLY và ghi vào Nhật ký phân tâm.')}
       </Muted>

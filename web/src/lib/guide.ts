@@ -84,7 +84,7 @@ const vi: GuideSection[] = [
       "Nghiêm ngặt: chỉ mở được FOCUSLY và các trang bạn cho phép; chuyển tab sẽ bị kéo về; muốn kết thúc sớm phải giữ nút 3 giây.",
       "Trên điện thoại Android, phiên nghiêm ngặt ghim FOCUSLY lên màn hình để không mở được app khác.",
     ],
-    tip: "Chặn trang trên máy tính cần tiện ích FOCUSLY (xem mục bên dưới). Sửa danh sách chặn và cho phép trong Cài đặt → Focus Shield.",
+    tip: "Chặn trang trên máy tính cần tiện ích FOCUSLY (xem mục Tiện ích trình duyệt FOCUSLY bên dưới). Sửa danh sách chặn và cho phép trong Ảnh đại diện → Focus Shield.",
     link: { href: "/settings?tab=shield", label: "Cài đặt Focus Shield" },
   },
   {
@@ -232,7 +232,7 @@ const vi: GuideSection[] = [
     id: "cai-dat",
     icon: "settings",
     title: "Cài đặt & tài khoản",
-    intro: "Mở bằng ảnh đại diện ở góc trên bên phải, hoặc mục Cài đặt cuối thanh bên.",
+    intro: "Mở bằng ảnh đại diện ở góc trên bên phải → \"Hồ sơ & cài đặt\" hoặc \"Focus Shield\".",
     points: [
       "Hồ sơ: tên, ảnh đại diện, mục tiêu học tập. Bảo mật: đổi mật khẩu, đăng xuất các thiết bị khác.",
       "Sở thích học tập: số phút học mỗi ngày, khung giờ muốn học, Pomodoro mặc định.",
@@ -249,12 +249,13 @@ const vi: GuideSection[] = [
     intro: "Cần cho Focus Shield và Phiên nghiêm ngặt trên máy tính: tiện ích mới chặn được trang web và khoá tab.",
     points: [],
     steps: [
-      "Vào Cài đặt → Focus Shield trên web, bấm nút cài tiện ích (Chrome hoặc Edge) và thêm vào trình duyệt.",
-      "Nếu chưa có trên cửa hàng: tải file zip ở cùng mục, giải nén, mở chrome://extensions, bật Chế độ dành cho nhà phát triển rồi bấm “Tải tiện ích đã giải nén”.",
-      "Quay lại Cài đặt → Focus Shield, bấm Kết nối tiện ích với tài khoản.",
+      "Trên máy tính, bấm ảnh đại diện ở góc trên bên phải → Focus Shield.",
+      "Ở mục Tiện ích trình duyệt (Chrome / Edge Extension): bấm \"Tải extension\" để tải file focusly-extension.zip rồi giải nén (hoặc bấm nút thêm trực tiếp nếu có trên cửa hàng).",
+      "Mở chrome://extensions (hoặc edge://extensions), bật \"Chế độ dành cho nhà phát triển\" (góc trên bên phải), bấm \"Tải tiện ích đã giải nén\" và chọn thư mục vừa giải nén (chứa file manifest.json).",
+      "Quay lại trang Focus Shield, tải lại trang rồi bấm \"Kết nối extension với tài khoản\".",
       "Bắt đầu một phiên có bật bảo vệ: biểu tượng tiện ích hiện ON (Focus Shield) hoặc LOCK (Nghiêm ngặt).",
     ],
-    link: { href: "/settings?tab=shield", label: "Kết nối tiện ích" },
+    link: { href: "/settings?tab=shield", label: "Mở Focus Shield" },
   },
   {
     id: "dien-thoai",
@@ -340,7 +341,7 @@ const en: GuideSection[] = [
       "Strict: only FOCUSLY and allowed sites open; switching tabs pulls you back; ending early requires holding a button for 3 seconds.",
       "On Android, a strict session pins FOCUSLY to the screen so other apps can’t open.",
     ],
-    tip: "Blocking sites on a computer needs the FOCUSLY extension (see below). Edit block and allow lists in Settings → Focus Shield.",
+    tip: "Blocking sites on a computer needs the FOCUSLY extension (see FOCUSLY browser extension below). Edit block and allow lists in Avatar → Focus Shield.",
     link: { href: "/settings?tab=shield", label: "Focus Shield settings" },
   },
   {
@@ -488,7 +489,7 @@ const en: GuideSection[] = [
     id: "cai-dat",
     icon: "settings",
     title: "Settings & account",
-    intro: "Open it from your avatar in the top-right corner, or Settings at the bottom of the sidebar.",
+    intro: "Open it from your avatar in the top-right corner → \"Profile & settings\" or \"Focus Shield\".",
     points: [
       "Profile: name, avatar, learning goal. Security: change password, sign out other devices.",
       "Study preferences: daily study minutes, preferred study times, default Pomodoro.",
@@ -505,12 +506,13 @@ const en: GuideSection[] = [
     intro: "Needed for Focus Shield and Strict sessions on a computer: only the extension can block sites and lock tabs.",
     points: [],
     steps: [
-      "Go to Settings → Focus Shield on the web, press the install button (Chrome or Edge) and add it to your browser.",
-      "If it isn’t in a store yet: download the zip in the same section, unzip it, open chrome://extensions, turn on Developer mode and press “Load unpacked”.",
-      "Back in Settings → Focus Shield, press Connect extension to your account.",
+      "On your computer, click your avatar in the top-right corner → Focus Shield.",
+      "Under Browser extension (Chrome / Edge Extension): click \"Download extension\" to download focusly-extension.zip and unzip it (or click the store install button if available).",
+      "Open chrome://extensions (or edge://extensions), turn on \"Developer mode\" (top right), click \"Load unpacked\" and pick the unzipped folder (containing manifest.json).",
+      "Go back to the Focus Shield page, reload it and click \"Link the extension to your account\".",
       "Start a protected session: the extension icon shows ON (Focus Shield) or LOCK (Strict).",
     ],
-    link: { href: "/settings?tab=shield", label: "Connect the extension" },
+    link: { href: "/settings?tab=shield", label: "Open Focus Shield" },
   },
   {
     id: "dien-thoai",

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, PanResponder, Pressable, View } from 'react-native';
-import { Icon } from './Icon';
 import { Text } from './AppText';
+import { Logo } from './ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../api/client';
 import { onSocket } from '../socket';
@@ -193,8 +193,8 @@ export function ChatHead({ route, onOpen, onOpenAI }: { route: string; onOpen: (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>
       {showAI && (
         <Bubble start={{ x: W - SIZE - 10, y: H - insets.bottom - SIZE - 170 }} label={tr('FOCUSLY AI – chạm để hỏi Trợ lý AI')} onPress={onOpenAI} onDismiss={() => setAiOff(true)}>
-          <View style={{ width: SIZE - 4, height: SIZE - 4, borderRadius: (SIZE - 4) / 2, backgroundColor: '#1f2a44', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.marker }}>
-            <Icon name="ai" size={26} color={colors.marker} strokeWidth={2} />
+          <View style={{ width: SIZE - 4, height: SIZE - 4, borderRadius: (SIZE - 4) / 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.borderStrong }}>
+            <Logo size={34} />
           </View>
         </Bubble>
       )}

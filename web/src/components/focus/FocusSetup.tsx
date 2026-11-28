@@ -271,7 +271,8 @@ export function FocusSetup({ initialTaskId, onStarted }: { initialTaskId?: strin
                     <span className="success-text">{tr('đã kết nối')}</span>
                   ) : (
                     <span style={{ color: 'var(--stop)' }}>
-                      {tr('chưa cài.')}{' '}{level === 'strict' ? tr('Chưa khoá được tab, nhưng đồng hồ vẫn dừng khi bạn rời trang.') : tr('Các trang trong danh sách sẽ chưa bị chặn.')}
+                      {tr('chưa cài.')}{' '}{level === 'strict' ? tr('Chưa khoá được tab, nhưng đồng hồ vẫn dừng khi bạn rời trang.') : tr('Các trang trong danh sách sẽ chưa bị chặn.')}{' '}
+                      <Link href="/settings?tab=shield">{tr('Cài đặt & kết nối')}</Link>
                     </span>
                   )}
                 </span>

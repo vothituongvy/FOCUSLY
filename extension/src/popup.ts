@@ -32,7 +32,7 @@ async function render() {
     : '<span class="muted">Shield tự bật khi bạn bắt đầu phiên học trên FOCUSLY (Web hoặc Mobile).</span>';
   $('connection').textContent = s.connected
     ? `Đã kết nối tài khoản${s.lastPollAt ? ` · cập nhật ${new Date(s.lastPollAt).toLocaleTimeString('vi-VN')}` : ''}`
-    : 'Chưa kết nối – mở FOCUSLY › Cài đặt › Focus Shield › Kết nối extension';
+    : 'Chưa kết nối – mở web FOCUSLY › ảnh đại diện › Focus Shield › bấm "Kết nối extension với tài khoản"';
   $('error').textContent = s.lastError ?? '';
   $<HTMLButtonElement>('manual-start').hidden = s.manualOn;
   $<HTMLButtonElement>('manual-stop').hidden = !s.manualOn;

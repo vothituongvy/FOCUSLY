@@ -5,6 +5,7 @@ import { ah, notFound, parse } from '../utils/http';
 import { UserModel } from '../models/User';
 import { getActiveSession } from '../services/sessions';
 import { signExtensionToken } from '../services/tokens';
+import { trackExtensionToken } from '../services/adminAlerts';
 import { emitToUser } from '../services/realtime';
 import { isWithinSchedule, safeTimeZone } from '../utils/time';
 
@@ -120,7 +121,11 @@ router.post(
   '/extension-token',
   requireAuth,
   ah(async (req, res) => {
-    res.json({ token: signExtensionToken(uid(req)), scope: 'shield:read', expiresIn: '90d' });
+    const userId = uid(req);
+    const token = signExtensionToken(userId);
+    // Theo dõi token để cảnh báo admin khi sắp hết hạn / hết hạn
+    void trackExtensionToken(userId).catch(() => undefined);
+    res.json({ token, scope: 'shield:read', expiresIn: '90d' });
   }),
 );
 
