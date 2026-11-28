@@ -73,6 +73,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
                   ['/admin/users', 'users', 'Người dùng'],
                   ['/admin/library', 'library', 'Kiểm duyệt Thư viện'],
                   ['/admin/broadcast', 'bell', 'Gửi thông báo'],
+                  ['/admin/alerts', 'shield', 'Cảnh báo hệ thống'],
                 ] as const
               ).map(([href, icon, label]) => (
                 <Link key={href} href={href} className={`nav-link ${pathname === href ? 'active' : ''}`} aria-current={pathname === href ? 'page' : undefined}>
