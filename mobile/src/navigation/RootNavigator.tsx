@@ -33,7 +33,7 @@ import { onPushOpen } from '../push';
 import { openLink } from './links';
 import { ChatsScreen, ChatThreadScreen, useUnreadChats } from '../screens/ChatScreens';
 import { CommunityScreen } from '../screens/HubScreens';
-import { AdminBroadcastScreen, AdminFeedbackScreen, AdminHomeScreen, AdminLibraryScreen, AdminUsersScreen, FeedbackScreen } from '../screens/AdminScreens';
+import { AdminAlertsScreen, AdminBroadcastScreen, AdminFeedbackScreen, AdminHomeScreen, AdminLibraryScreen, AdminUsersScreen, FeedbackScreen } from '../screens/AdminScreens';
 import { FriendsScreen, RoomScreen, RoomsScreen, WeeklyReportScreen } from '../screens/SocialScreens';
 import { ExamDetailScreen, ExamEditScreen, ExamsScreen } from '../screens/ExamScreens';
 import { ClassDetailScreen, ClassesScreen, LibraryScreen } from '../screens/CommunityScreens';
@@ -212,6 +212,7 @@ export function RootNavigator() {
           <AppStack.Screen name="AdminUsers" component={AdminUsersScreen} options={{ title: tr('Người dùng') }} />
           <AppStack.Screen name="AdminLibrary" component={AdminLibraryScreen} options={{ title: tr('Kiểm duyệt Thư viện') }} />
           <AppStack.Screen name="AdminBroadcast" component={AdminBroadcastScreen} options={{ title: tr('Gửi thông báo') }} />
+          <AppStack.Screen name="AdminAlerts" component={AdminAlertsScreen} options={{ title: tr('Cảnh báo hệ thống') }} />
           <AppStack.Screen name="ChatThread" component={ChatThreadScreen} options={{ title: tr('Trò chuyện') }} />
           <AppStack.Screen name="Friends" component={FriendsScreen} options={{ title: tr('Bạn bè & xếp hạng') }} />
           <AppStack.Screen name="Rooms" component={RoomsScreen} options={{ title: tr('Phòng học chung') }} />

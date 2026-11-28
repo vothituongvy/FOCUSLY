@@ -184,6 +184,7 @@ export function AdminHomeScreen() {
           { icon: 'users', label: tr('Người dùng'), note: sum.data?.disabledUsers ? tr('{0} đang khoá', sum.data.disabledUsers) : undefined, onPress: () => nav.navigate('AdminUsers') },
           { icon: 'library', label: tr('Kiểm duyệt Thư viện'), onPress: () => nav.navigate('AdminLibrary') },
           { icon: 'bell', label: tr('Gửi thông báo'), onPress: () => nav.navigate('AdminBroadcast') },
+          { icon: 'shield', label: tr('Cảnh báo hệ thống'), onPress: () => nav.navigate('AdminAlerts') },
         ]}
       />
       <Muted style={{ textAlign: 'center' }}>{tr('Biểu đồ và bảng số liệu đầy đủ có ở trang Thống kê hệ thống trên web.')}</Muted>
@@ -467,6 +468,118 @@ export function AdminBroadcastScreen() {
       {!!msg && <Text style={{ color: colors.success }}>{msg}</Text>}
       {!!error && <Text style={s.error}>{error}</Text>}
       <Button variant="marker" icon="bell" title={tr('Gửi thông báo')} loading={busy} disabled={title.trim().length < 2} onPress={send} />
+    </Screen>
+  );
+}
+
+type AdminAlertType = 'extension_token_expiry' | 'system_error' | 'feedback_bug';
+interface AdminAlertSetting {
+  alertType: AdminAlertType;
+  enabled: boolean;
+}
+interface AdminExtToken {
+  id: string;
+  userName: string;
+  userEmail: string;
+  expiresAt: string;
+  status: 'ok' | 'warning' | 'expired' | 'resolved';
+  daysUntilExpiry: number;
+}
+const ALERT_LABELS: Record<AdminAlertType, { title: string; desc: string }> = {
+  extension_token_expiry: { title: 'Token extension sắp / đã hết hạn', desc: 'Báo trước 3 ngày và nhắc mỗi ngày cho tới khi cấp lại.' },
+  system_error: { title: 'Lỗi hệ thống', desc: 'Thông báo khi hệ thống có lỗi cho tới khi xử lý.' },
+  feedback_bug: { title: 'Lỗi từ góp ý khách hàng', desc: 'Nhắc mỗi ngày các bug chưa đánh dấu đã sửa.' },
+};
+
+export function AdminAlertsScreen() {
+  const settingsRes = useApi<{ settings: AdminAlertSetting[] }>('/admin/alerts/settings');
+  const tokensRes = useApi<{ items: AdminExtToken[] }>('/admin/alerts/extension-tokens?resolved=false');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
+
+  const toggle = async (alertType: AdminAlertType, enabled: boolean) => {
+    setBusy(true);
+    setError('');
+    setMsg('');
+    try {
+      await api(`/admin/alerts/settings/${alertType}`, { method: 'PATCH', body: { enabled } });
+      await settingsRes.reload();
+      setMsg(tr('Đã lưu ✓'));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const checkNow = async () => {
+    setBusy(true);
+    setError('');
+    setMsg('');
+    try {
+      const r = await api<{ message?: string }>('/admin/alerts/extension-tokens/check-now', { method: 'POST', body: {} });
+      setMsg(r.message ?? tr('Đang kiểm tra…'));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Screen>
+      <Muted>{tr('Chỉ quản trị viên mới xem và bật/tắt được. Người dùng thường không thấy số token hay chi tiết lỗi.')}</Muted>
+      {!!msg && <Text style={{ color: colors.success }}>{msg}</Text>}
+      {!!(error || settingsRes.error) && <Text style={s.error}>{error || settingsRes.error}</Text>}
+      {!settingsRes.data ? (
+        <Loading />
+      ) : (
+        <Card style={{ gap: 12 }}>
+          <H3>{tr('Bật / tắt thông báo Admin')}</H3>
+          {settingsRes.data.settings.map((st) => {
+            const info = ALERT_LABELS[st.alertType];
+            return (
+              <Row key={st.alertType} style={{ flexWrap: 'nowrap', gap: 10 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colors.text, fontWeight: '700' }}>{tr(info.title)}</Text>
+                  <Muted style={{ fontSize: 12 }}>{tr(info.desc)}</Muted>
+                </View>
+                <Switch
+                  value={st.enabled}
+                  disabled={busy}
+                  onValueChange={(v) => void toggle(st.alertType, v)}
+                  trackColor={{ true: colors.marker, false: colors.track }}
+                  thumbColor={colors.text}
+                />
+              </Row>
+            );
+          })}
+        </Card>
+      )}
+      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <H3>{tr('Token Extension đang theo dõi')}</H3>
+        <Button small variant="secondary" title={tr('Kiểm tra ngay')} loading={busy} onPress={checkNow} />
+      </Row>
+      {!tokensRes.data ? (
+        <Muted>{tr('Đang tải…')}</Muted>
+      ) : tokensRes.data.items.length === 0 ? (
+        <Empty text={tr('Chưa có token extension nào.')} />
+      ) : (
+        tokensRes.data.items.map((t) => (
+          <Card key={t.id} style={{ gap: 4 }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Text style={{ color: colors.text, fontWeight: '700' }}>{t.userName || '—'}</Text>
+              <Text style={{ color: t.status === 'expired' ? colors.danger : t.status === 'warning' ? colors.onMarker : colors.text2, fontWeight: '700', fontSize: 12 }}>
+                {t.status === 'expired' ? tr('Đã hết hạn') : t.status === 'warning' ? tr('Sắp hết hạn ({0} ngày)', t.daysUntilExpiry) : tr('Còn {0} ngày', t.daysUntilExpiry)}
+              </Text>
+            </Row>
+            <Muted style={{ fontSize: 12 }}>
+              {t.userEmail} · {tr('Hết hạn:')} {new Date(t.expiresAt).toLocaleDateString()}
+            </Muted>
+          </Card>
+        ))
+      )}
     </Screen>
   );
 }

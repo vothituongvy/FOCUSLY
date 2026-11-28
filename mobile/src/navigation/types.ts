@@ -58,5 +58,6 @@ export type AppStackParams = {
   AdminUsers: undefined;
   AdminLibrary: undefined;
   AdminBroadcast: undefined;
+  AdminAlerts: undefined;
   ChatThread: { chatId: string };
 };
