@@ -15,7 +15,6 @@ export function AdminTabs() {
     ['/admin/users', 'Người dùng'],
     ['/admin/library', 'Kiểm duyệt Thư viện'],
     ['/admin/broadcast', 'Gửi thông báo'],
-    ['/admin/alerts', 'Cảnh báo hệ thống'],
   ];
   return (
     <nav className="tabs admin-tabs" aria-label={tr('Quản trị')}>

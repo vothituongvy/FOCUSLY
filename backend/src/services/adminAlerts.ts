@@ -211,6 +211,30 @@ export async function alertExpiredExtensionToken(userId: string): Promise<void> 
 }
 
 /* ------------------------------------------------------------------ */
+/*  3b. System Error Alert (lỗi hệ thống 500 / unhandled)             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Gửi thông báo cho admin khi hệ thống phát sinh lỗi (chỉ khi alert 'system_error' đang bật).
+ * Dùng dedupeKey theo ngày + nguồn + thông điệp rút gọn để nhắc mỗi ngày cho tới khi fix, không spam.
+ * KHÔNG gửi chi tiết lỗi này cho người dùng thường.
+ */
+export async function alertSystemError(source: string, err: unknown): Promise<void> {
+  if (!(await isAlertEnabled('system_error'))) return;
+  const msg = err instanceof Error ? err.message : String(err ?? 'Unknown error');
+  const shortMsg = msg.replace(/\s+/g, ' ').trim().slice(0, 140);
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const keyHash = Buffer.from(`${source}:${shortMsg.slice(0, 60)}`).toString('base64url').slice(0, 24);
+
+  await notifyAdmins(
+    `🚨 Lỗi hệ thống (${source})`,
+    shortMsg || 'Phát sinh lỗi máy chủ không xác định.',
+    '/admin/alerts',
+    `sys_err:${keyHash}:${dateKey}`,
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /*  4. Lấy danh sách token đang theo dõi (cho admin dashboard)          */
 /* ------------------------------------------------------------------ */
 

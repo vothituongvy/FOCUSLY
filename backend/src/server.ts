@@ -7,6 +7,7 @@ import { initRealtime } from './services/realtime';
 import { startScheduler, stopScheduler } from './services/scheduler';
 import { startKnowledgeBuilder } from './services/brain/knowledge';
 import { captureException } from './services/sentry';
+import { alertSystemError } from './services/adminAlerts';
 
 async function main() {
   await connectDb();
@@ -35,10 +36,12 @@ async function main() {
 process.on('unhandledRejection', (reason) => {
   console.error('[api] unhandledRejection', reason);
   captureException(reason, { tags: { kind: 'unhandledRejection' } });
+  void alertSystemError('unhandledRejection', reason).catch(() => undefined);
 });
 process.on('uncaughtException', (err) => {
   console.error('[api] uncaughtException', err);
   captureException(err, { tags: { kind: 'uncaughtException' } });
+  void alertSystemError('uncaughtException', err).catch(() => undefined);
 });
 
 main().catch((err) => {

@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { MulterError } from 'multer';
 import { HttpError } from '../utils/http';
 import { captureException } from '../services/sentry';
+import { alertSystemError } from '../services/adminAlerts';
 
 export const notFoundHandler: RequestHandler = (req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: `Không có route ${req.method} ${req.path}` } });
@@ -26,5 +27,6 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   }
   console.error('[error]', err);
   captureException(err, { userId: req.userId, method: req.method, url: req.originalUrl });
+  void alertSystemError(`${req.method} ${req.path}`, err).catch(() => undefined);
   return res.status(500).json({ error: { code: 'INTERNAL', message: 'Lỗi máy chủ' } });
 };

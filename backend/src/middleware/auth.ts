@@ -1,6 +1,8 @@
 import { Request, RequestHandler } from 'express';
+import jwt from 'jsonwebtoken';
 import { unauthorized } from '../utils/http';
 import { verifyAccessToken, verifyExtensionToken } from '../services/tokens';
+import { alertExpiredExtensionToken } from '../services/adminAlerts';
 
 function bearer(req: Request): string | null {
   const h = req.headers.authorization;
@@ -37,7 +39,13 @@ export const requireAuthOrExtension: RequestHandler = (req, res, next) => {
       req.userId = ext.sub;
       req.platform = 'extension';
       return next();
-    } catch {
+    } catch (extErr) {
+      if (extErr instanceof jwt.TokenExpiredError) {
+        const decoded = jwt.decode(token) as { sub?: string; typ?: string } | null;
+        if (decoded?.typ === 'extension' && decoded.sub) {
+          void alertExpiredExtensionToken(decoded.sub).catch(() => undefined);
+        }
+      }
       return next(unauthorized());
     }
   }
