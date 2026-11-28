@@ -363,8 +363,8 @@ function ShieldTab({ user }: { user: User }) {
       <div className="card col" style={{ boxShadow: 'none' }}>
         <h3>{tr('Focus Schedule – khung giờ tự bật chặn website')}</h3>
         {schedule.map((s, i) => (
-          <div key={i} className="row wrap" style={{ borderBottom: '1px solid var(--border)', paddingBottom: 10 }}>
-            <div className="chips">
+          <div key={i} className="schedule-row">
+            <div className="chips schedule-days">
               {WEEKDAYS_VI.map((d, wd) => (
                 <button
                   key={d}
@@ -379,13 +379,25 @@ function ShieldTab({ user }: { user: User }) {
                 </button>
               ))}
             </div>
-            <input type="time" value={s.start} style={{ width: 120 }} onChange={(e) => setSchedule(schedule.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} />
-            <span className="muted small">{tr('đến')}</span>
-            <input type="time" value={s.end} style={{ width: 120 }} onChange={(e) => setSchedule(schedule.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))} />
-            <Toggle on={s.enabled} onChange={(v) => setSchedule(schedule.map((x, j) => (j === i ? { ...x, enabled: v } : x)))} />
-            <button className="icon-btn" onClick={() => setSchedule(schedule.filter((_, j) => j !== i))}>
-              <Icon name="trash" size={16} />
-            </button>
+            <div className="schedule-controls">
+              <input
+                className="schedule-time"
+                type="time"
+                value={s.start}
+                onChange={(e) => setSchedule(schedule.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))}
+              />
+              <span className="muted small schedule-separator">{tr('đến')}</span>
+              <input
+                className="schedule-time"
+                type="time"
+                value={s.end}
+                onChange={(e) => setSchedule(schedule.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))}
+              />
+              <Toggle on={s.enabled} onChange={(v) => setSchedule(schedule.map((x, j) => (j === i ? { ...x, enabled: v } : x)))} />
+              <button className="icon-btn" onClick={() => setSchedule(schedule.filter((_, j) => j !== i))}>
+                <Icon name="trash" size={16} />
+              </button>
+            </div>
           </div>
         ))}
         <button

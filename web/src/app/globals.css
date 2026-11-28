@@ -392,6 +392,33 @@ div.field > .btn { align-self: flex-start; }
 .time-range-sep { white-space: nowrap; font-weight: 500; }
 @media (max-width: 420px) { .time-range { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .time-range > :last-child { grid-column: 1 / -1; justify-self: end; } }
 
+/* Focus Schedule: giữ thứ tự ngày, khoảng giờ và thao tác */
+.schedule-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.schedule-days { min-width: 0; }
+.schedule-controls {
+  display: grid;
+  grid-template-columns: 120px auto 120px 40px 32px;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+}
+.schedule-time { width: 120px; min-width: 120px; }
+.schedule-separator { white-space: nowrap; }
+@media (max-width: 420px) {
+  .schedule-controls { width: 100%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 40px 32px; gap: 6px; }
+  .schedule-time { width: 100%; min-width: 0; padding-left: 8px; padding-right: 8px; }
+  .schedule-days .chip { padding-left: 8px; padding-right: 8px; }
+}
+
 /* Nút dạng link (trong ô trống, gợi ý hành động) */
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .link-btn { border: 0; background: none; padding: 2px 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--marker); text-decoration-thickness: 3px; text-underline-offset: 4px; }
