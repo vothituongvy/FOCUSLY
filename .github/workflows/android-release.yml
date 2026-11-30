@@ -14,15 +14,21 @@ jobs:
     defaults:
       run:
         working-directory: mobile
-    env:
-      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Require release signing secrets
-        if: env.HAS_KEYSTORE != 'true'
+        env:
+          HAS_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          HAS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          HAS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          HAS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
         run: |
-          echo "Android release signing secrets are required."
-          exit 1
+          missing=0
+          if [ "$HAS_KEYSTORE_BASE64" != "true" ]; then echo "::error::Missing ANDROID_KEYSTORE_BASE64"; missing=1; fi
+          if [ "$HAS_KEYSTORE_PASSWORD" != "true" ]; then echo "::error::Missing ANDROID_KEYSTORE_PASSWORD"; missing=1; fi
+          if [ "$HAS_KEY_ALIAS" != "true" ]; then echo "::error::Missing ANDROID_KEY_ALIAS"; missing=1; fi
+          if [ "$HAS_KEY_PASSWORD" != "true" ]; then echo "::error::Missing ANDROID_KEY_PASSWORD"; missing=1; fi
+          exit "$missing"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
