@@ -11,6 +11,17 @@ import { SAMPLE, getBest, playable, saveBest, shuffle, type GameCard } from '@/l
 import { TypeGame } from '@/components/games/TypeGame';
 import { RainGame } from '@/components/games/RainGame';
 import { MemoryGame } from '@/components/games/MemoryGame';
+import { BreathingGame, ColorSortGame, Game2048, PictureMemoryGame, SudokuGame } from '@/components/games/RelaxGames';
+
+/** Trò chơi không cần flashcard: thư giãn & giải trí (Focus Garden là trang riêng) */
+type FunGame = 'breath' | 'sort' | 'picmem' | '2048' | 'sudoku';
+const FUN: { group: 'relax' | 'fun'; id: FunGame; emoji: string; title: string; desc: string; time: string }[] = [
+  { group: 'relax', id: 'breath', emoji: '🫧', title: 'Hít thở', desc: 'Hình tròn phóng to, thu nhỏ theo nhịp thở – làm theo để thả lỏng.', time: '1–2 phút' },
+  { group: 'relax', id: 'sort', emoji: '🧪', title: 'Sắp xếp màu', desc: 'Đổ các viên màu sang ống khác sao cho mỗi ống chỉ còn một màu.', time: '1–3 phút' },
+  { group: 'relax', id: 'picmem', emoji: '🖼', title: 'Ghi nhớ hình ảnh', desc: 'Lật thẻ, tìm hai hình giống nhau với ít lượt nhất.', time: '1–3 phút' },
+  { group: 'fun', id: '2048', emoji: '🔢', title: '2048', desc: 'Dồn và ghép các ô cùng số để tạo số lớn hơn – tới được 2048 không?', time: '2–5 phút' },
+  { group: 'fun', id: 'sudoku', emoji: '✏️', title: 'Mini Sudoku', desc: 'Sudoku 4×4 (dễ) hoặc 6×6 (khó): mỗi hàng, cột, khối đủ số không trùng.', time: '3–5 phút' },
+];
 
 /** Danh sách trò chơi: dễ -> khó */
 const GAMES: { id: Game; emoji: string; title: string; desc: string; level: 1 | 2 | 3; best: (v: number) => string }[] = [
@@ -27,7 +38,7 @@ export default function GamesPage() {
   const decks = useResource<{ items: Deck[] }>('/decks', ['decks']);
   const cards = useResource<{ items: Card[] }>('/cards?limit=1000', ['cards']);
   const [deck, setDeck] = useState<string>('all');
-  const [game, setGame] = useState<Game | null>(null);
+  const [game, setGame] = useState<Game | FunGame | null>(null);
 
   const pool = useMemo<GameCard[]>(() => {
     const all = (cards.data?.items ?? []).filter((c) => !c.suspended && (deck === 'all' || c.deck === deck));
@@ -42,13 +53,44 @@ export default function GamesPage() {
     <div className="col" style={{ gap: 20 }}>
       <div className="page-header">
         <div>
-          <h1>{tr('Trò chơi ôn bài')}</h1>
-          <p className="muted">{tr('Vừa chơi vừa nhớ bài: các trò chơi dùng chính flashcard của bạn. Mỗi lượt chỉ 1–2 phút – hợp để chơi trong giờ nghỉ.')}</p>
+          <h1>{tr('Trò chơi')}</h1>
+          <p className="muted">{tr('Trò chơi ngắn cho giờ nghỉ: thư giãn, giải trí, chăm khu vườn tập trung, hoặc vừa chơi vừa ôn flashcard.')}</p>
         </div>
       </div>
 
       {!game ? (
         <>
+          {(['relax', 'fun'] as const).map((grp) => (
+            <section key={grp} className="games-section">
+              <h2>{grp === 'relax' ? `🌿 ${tr('Thư giãn nhanh')}` : `🎮 ${tr('Giải trí')}`}</h2>
+              <div className="game-grid">
+                {FUN.filter((g) => g.group === grp).map((g) => (
+                  <button key={g.id} className="game-card" onClick={() => setGame(g.id)}>
+                    <span className="row between" style={{ width: '100%' }}>
+                      <span className="game-emoji" aria-hidden>{g.emoji}</span>
+                      <span className="badge">⏱ {tr(g.time)}</span>
+                    </span>
+                    <b>{tr(g.title)}</b>
+                    <span className="muted small">{tr(g.desc)}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+          <section className="games-section">
+            <h2>🌱 {tr('Sáng tạo')}</h2>
+            <div className="game-grid">
+              <Link href="/garden" className="game-card" style={{ textDecoration: 'none' }}>
+                <span className="row between" style={{ width: '100%' }}>
+                  <span className="game-emoji" aria-hidden>🌻</span>
+                  <span className="badge">{tr('Theo phiên học')}</span>
+                </span>
+                <b>{tr('Focus Garden – Khu vườn tập trung')}</b>
+                <span className="muted small">{tr('Mỗi phiên tập trung từ 20 phút cho bạn 1 hạt giống: trồng cây, chăm vườn và mở khoá đồ trang trí.')}</span>
+              </Link>
+            </div>
+          </section>
+          <h2 style={{ fontSize: 18, margin: '4px 0 0' }}>📚 {tr('Ôn bài bằng flashcard')}</h2>
           <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
             <label className="row" style={{ gap: 8 }}>
               <span className="muted small">{tr('Lấy thẻ từ')}</span>
@@ -89,7 +131,17 @@ export default function GamesPage() {
           <button className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => setGame(null)}>
             ← {tr('Chọn trò khác')}
           </button>
-          {game === 'match' ? (
+          {game === 'breath' ? (
+            <BreathingGame />
+          ) : game === 'sort' ? (
+            <ColorSortGame />
+          ) : game === 'picmem' ? (
+            <PictureMemoryGame />
+          ) : game === '2048' ? (
+            <Game2048 />
+          ) : game === 'sudoku' ? (
+            <SudokuGame />
+          ) : game === 'match' ? (
             <MatchGame cards={source} />
           ) : game === 'truefalse' ? (
             <TrueFalseGame cards={source} />

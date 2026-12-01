@@ -99,6 +99,10 @@ scripts/sync-app-guide.cjs
 - Native module Kotlin mới: thêm vào `FocusLockPackage.kt`, và chép file `.kt` sang `mobile/native-android/`.
 - Kiểm tra lại các thứ có trên cả hai nền tảng: tính năng mới thường phải làm **cả web và app**.
 
+### 3.4b Trò chơi
+- Logic thuần của trò chơi mini nằm ở `web/src/lib/minigames.ts`, bản sao **y hệt** ở `mobile/src/minigames.ts` – sửa một nơi thì chép sang nơi kia.
+- Focus Garden: API `backend/src/routes/garden.routes.ts` (hạt giống = phiên hoàn thành ≥ 20 phút; cây lớn theo phút học sau khi trồng, không héo).
+
 ### 3.5 Trang Hướng dẫn & Trợ lý AI
 - Nội dung "Hướng dẫn sử dụng" nằm ở `web/src/lib/guide.ts` và `mobile/src/guide.ts` (song ngữ, giữ hai file khớp nhau).
 - Có tính năng mới / đổi cách dùng → cập nhật hai file guide, rồi chạy `node scripts/sync-app-guide.cjs` để Trợ lý AI biết.

@@ -23,6 +23,7 @@ import aiRoutes from './routes/ai.routes';
 import analyticsRoutes from './routes/analytics.routes';
 import { crudRouter } from './routes/crud.routes';
 import socialRoutes from './routes/social.routes';
+import gardenRoutes from './routes/garden.routes';
 import examRoutes from './routes/exams.routes';
 import libraryRoutes from './routes/library.routes';
 import classRoutes from './routes/classes.routes';
@@ -121,6 +122,7 @@ export function createApp() {
   api.use('/analytics', analyticsRoutes);
   // Học cùng nhau, ngày thi, thư viện cộng đồng, lớp học, quản trị
   api.use('/social', socialRoutes);
+  api.use('/garden', gardenRoutes); // Focus Garden
   api.use('/exams', examRoutes);
   api.use('/library', libraryRoutes);
   api.use('/classes', classRoutes);

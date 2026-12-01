@@ -54,6 +54,7 @@ export type AppStackParams = {
   Chats: undefined;
   Feedback: undefined;
   Games: undefined;
+  Garden: undefined;
   AdminHome: undefined;
   AdminFeedback: undefined;
   AdminUsers: undefined;

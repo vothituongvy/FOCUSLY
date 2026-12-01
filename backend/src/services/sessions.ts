@@ -329,6 +329,21 @@ export async function endSession(userId: string, id: string, body: unknown) {
     }
   }
   emitToUser(userId, 'session:ended', viewSession(s));
+  // Focus Garden: phiên hoàn thành từ 20 phút = 1 hạt giống
+  if (s.status === 'completed' && s.actualFocusSeconds >= 20 * 60) {
+    void import('./notifications')
+      .then((m) =>
+        m.notify(userId, {
+          type: 'system',
+          title: '🌰 Bạn nhận được 1 hạt giống!',
+          body: 'Mở Focus Garden để trồng cây cho khu vườn tập trung của bạn.',
+          data: { link: '/garden' },
+          dedupeKey: `seed:${s.id}`,
+        }),
+      )
+      .catch(() => undefined);
+    emitToUser(userId, 'garden:changed', {});
+  }
   // bạn đồng hành nhận thông báo khi người học bỏ dở phiên
   if (s.status === 'abandoned' && s.actualFocusSeconds >= 30) {
     void import('./social/friends').then((m) => m.notifyBuddies(userId, { id: s.id, actualFocusSeconds: s.actualFocusSeconds })).catch(() => undefined);

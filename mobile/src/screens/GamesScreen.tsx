@@ -3,9 +3,37 @@ import { Animated, Pressable, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { useData } from '../store/data';
 import { colors, fonts } from '../theme';
-import { Button, Card, Chip, Chips, Muted, Row, Screen } from '../components/ui';
+import { Button, Card, Chip, Chips, H3, Muted, Row, Screen } from '../components/ui';
 import { prefGet, prefSet, tr } from '../i18n';
 import { MemoryGame, RainGame, TypeGame } from './GamesMore';
+import { BreathingGame, ColorSortGame, Game2048, PictureMemoryGame, SudokuGame } from './FunGames';
+import { useNavigation } from '@react-navigation/native';
+
+type FunId = 'breath' | 'sort' | 'picmem' | '2048' | 'sudoku';
+const FUN: { group: 'relax' | 'fun'; id: FunId; emoji: string; title: string; desc: string; time: string }[] = [
+  { group: 'relax', id: 'breath', emoji: '🫧', title: 'Hít thở', desc: 'Hình tròn phóng to, thu nhỏ theo nhịp thở – làm theo để thả lỏng.', time: '1–2 phút' },
+  { group: 'relax', id: 'sort', emoji: '🧪', title: 'Sắp xếp màu', desc: 'Đổ các viên màu sang ống khác sao cho mỗi ống chỉ còn một màu.', time: '1–3 phút' },
+  { group: 'relax', id: 'picmem', emoji: '🖼', title: 'Ghi nhớ hình ảnh', desc: 'Lật thẻ, tìm hai hình giống nhau với ít lượt nhất.', time: '1–3 phút' },
+  { group: 'fun', id: '2048', emoji: '🔢', title: '2048', desc: 'Dồn và ghép các ô cùng số để tạo số lớn hơn – tới được 2048 không?', time: '2–5 phút' },
+  { group: 'fun', id: 'sudoku', emoji: '✏️', title: 'Mini Sudoku', desc: 'Sudoku 4×4 (dễ) hoặc 6×6 (khó): mỗi hàng, cột, khối đủ số không trùng.', time: '3–5 phút' },
+];
+
+function GameTile({ emoji, title, desc, badge, onPress }: { emoji: string; title: string; desc: string; badge?: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+      <Card style={{ gap: 4 }}>
+        <Row style={{ flexWrap: 'nowrap' }}>
+          <Text style={{ fontSize: 30 }}>{emoji}</Text>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text, fontFamily: fonts.display }}>{title}</Text>
+            <Muted>{desc}</Muted>
+          </View>
+        </Row>
+        {!!badge && <Text style={{ alignSelf: 'flex-start', fontSize: 12, color: colors.text2, backgroundColor: colors.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' }}>{badge}</Text>}
+      </Card>
+    </Pressable>
+  );
+}
 
 /**
  * Trò chơi ôn bài: Ghép cặp & Đúng hay sai – dùng chính flashcard của người học
@@ -53,7 +81,8 @@ function saveBest(g: string, v: number, lowerIsBetter: boolean) {
 export function GamesScreen() {
   const { decks, cards } = useData();
   const [deck, setDeck] = useState('all');
-  const [game, setGame] = useState<'match' | 'truefalse' | 'memory' | 'rain' | 'type' | null>(null);
+  const [game, setGame] = useState<'match' | 'truefalse' | 'memory' | 'rain' | 'type' | FunId | null>(null);
+  const nav = useNavigation<{ navigate: (s: string) => void }>();
   const pool = useMemo(() => {
     const seen = new Set<string>();
     return cards
@@ -68,7 +97,17 @@ export function GamesScreen() {
     return (
       <Screen>
         <Button small variant="ghost" title={`← ${tr('Chọn trò khác')}`} onPress={() => setGame(null)} style={{ alignSelf: 'flex-start' }} />
-        {game === 'match' ? (
+        {game === 'breath' ? (
+          <BreathingGame />
+        ) : game === 'sort' ? (
+          <ColorSortGame />
+        ) : game === 'picmem' ? (
+          <PictureMemoryGame />
+        ) : game === '2048' ? (
+          <Game2048 />
+        ) : game === 'sudoku' ? (
+          <SudokuGame />
+        ) : game === 'match' ? (
           <MatchGame cards={source} />
         ) : game === 'truefalse' ? (
           <TrueFalseGame cards={source} />
@@ -84,7 +123,18 @@ export function GamesScreen() {
   }
   return (
     <Screen>
-      <Muted>{tr('Vừa chơi vừa nhớ bài: các trò chơi dùng chính flashcard của bạn. Mỗi lượt chỉ 1–2 phút – hợp để chơi trong giờ nghỉ.')}</Muted>
+      <Muted>{tr('Trò chơi ngắn cho giờ nghỉ: thư giãn, giải trí, chăm khu vườn tập trung, hoặc vừa chơi vừa ôn flashcard.')}</Muted>
+      {(['relax', 'fun'] as const).map((grp) => (
+        <View key={grp} style={{ gap: 8 }}>
+          <H3>{grp === 'relax' ? `🌿 ${tr('Thư giãn nhanh')}` : `🎮 ${tr('Giải trí')}`}</H3>
+          {FUN.filter((f) => f.group === grp).map((f) => (
+            <GameTile key={f.id} emoji={f.emoji} title={tr(f.title)} desc={tr(f.desc)} badge={`⏱ ${tr(f.time)}`} onPress={() => setGame(f.id)} />
+          ))}
+        </View>
+      ))}
+      <H3>🌱 {tr('Sáng tạo')}</H3>
+      <GameTile emoji="🌻" title={tr('Focus Garden – Khu vườn tập trung')} desc={tr('Mỗi phiên tập trung từ 20 phút cho bạn 1 hạt giống: trồng cây, chăm vườn và mở khoá đồ trang trí.')} badge={tr('Theo phiên học')} onPress={() => nav.navigate('Garden')} />
+      <H3>📚 {tr('Ôn bài bằng flashcard')}</H3>
       <Text style={{ fontWeight: '700', color: colors.text }}>{tr('Lấy thẻ từ')}</Text>
       <Chips>
         <Chip label={tr('Tất cả bộ thẻ')} active={deck === 'all'} onPress={() => setDeck('all')} />

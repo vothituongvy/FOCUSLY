@@ -37,6 +37,7 @@ import { openLink } from './links';
 import { ChatsScreen, ChatThreadScreen, useUnreadChats } from '../screens/ChatScreens';
 import { CommunityScreen } from '../screens/HubScreens';
 import { GamesScreen } from '../screens/GamesScreen';
+import { GardenScreen } from '../screens/GardenScreen';
 import { AdminAlertsScreen, AdminBroadcastScreen, AdminFeedbackScreen, AdminHomeScreen, AdminLibraryScreen, AdminUsersScreen, FeedbackScreen } from '../screens/AdminScreens';
 import { FriendsScreen, RoomScreen, RoomsScreen, WeeklyReportScreen } from '../screens/SocialScreens';
 import { ExamDetailScreen, ExamEditScreen, ExamsScreen } from '../screens/ExamScreens';
@@ -254,7 +255,8 @@ export function RootNavigator() {
           <AppStack.Screen name="Goals" component={GoalsScreen} options={{ title: tr('Mục tiêu học tập') }} />
           <AppStack.Screen name="Chats" component={ChatsScreen} options={{ title: tr('Tin nhắn') }} />
           <AppStack.Screen name="Feedback" component={FeedbackScreen} options={{ title: tr('Góp ý & báo lỗi') }} />
-          <AppStack.Screen name="Games" component={GamesScreen} options={{ title: tr('Trò chơi ôn bài') }} />
+          <AppStack.Screen name="Games" component={GamesScreen} options={{ title: tr('Trò chơi') }} />
+          <AppStack.Screen name="Garden" component={GardenScreen} options={{ title: 'Focus Garden' }} />
           <AppStack.Screen name="AdminHome" component={AdminHomeScreen} options={{ title: tr('Quản trị') }} />
           <AppStack.Screen name="AdminFeedback" component={AdminFeedbackScreen} options={{ title: tr('Góp ý & báo lỗi') }} />
           <AppStack.Screen name="AdminUsers" component={AdminUsersScreen} options={{ title: tr('Người dùng') }} />

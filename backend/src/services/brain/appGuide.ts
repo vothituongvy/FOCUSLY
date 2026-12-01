@@ -24,7 +24,7 @@ const ALIASES: Record<string, string> = {
   'tap-trung': 'phiên học phiên tập trung pomodoro đồng hồ bấm giờ quick reset nghỉ giải lao focus session timer break',
   'muc-bao-ve': 'focus shield shield nghiêm ngặt strict mức bảo vệ chặn trang chặn web ghim app khoá tab xao nhãng protection',
   'on-tap': 'flashcard bộ thẻ thẻ ghi nhớ ôn tập quiz bộ câu hỏi lặp lại ngắt quãng deck card',
-  'tro-choi': 'trò chơi game mini ghép cặp đúng hay sai chơi match true false',
+  'tro-choi': 'trò chơi game mini ghép cặp đúng hay sai mưa từ gõ đáp án hít thở sắp xếp màu 2048 sudoku focus garden khu vườn hạt giống trồng cây match true false breathing garden seed',
   'tin-nhan': 'tin nhắn nhắn tin chat nhóm gửi ảnh icon emoji chuyển tiếp thu hồi xoá tin chặn bỏ chặn bong bóng chat message block forward unsend',
   'ban-be': 'bạn bè kết bạn mã kết bạn xếp hạng bạn đồng hành friend leaderboard',
   'cai-dat': 'cài đặt giao diện chế độ tối chế độ sáng dark mode theme ngôn ngữ tiếng anh mật khẩu góp ý báo lỗi settings language',
@@ -46,7 +46,7 @@ const DOCS = { vi: docsFor('vi'), en: docsFor('en') };
 const HOW = /(\bsao\b|\bntn\b|nhu the nao|the nao|lam sao|lam the nao|cach (dung|lam|bat|tat|tao|them|xoa|doi|gui|chan|mo|ket noi|cai|su dung)|o dau|cho nao|huong dan|chuc nang|tinh nang|dung de lam gi|la gi|co (duoc|the) .* khong|khong (thay|duoc|hien)|bat |tat |how (do|can|to)|where (is|do|can)|what is|feature|tutorial|guide)/;
 /** Tên tính năng / màn hình của FOCUSLY */
 const APP_WORDS =
-  /(focusly|focus shield|shield|nghiem ngat|strict|pomodoro|phien (hoc|tap trung)|tap trung|flashcard|bo the|the ghi nho|on tap|quiz|bo cau hoi|on thi|ky thi|tai lieu|thu vien|ban be|ket ban|xep hang|tin nhan|nhan tin|nhom|chan |bo chan|thu hoi|chuyen tiep|bong bong|phong hoc|lop hoc|giao bai|bao cao tuan|chuoi ngay|streak|nhiem vu|ke hoach|mon hoc|muc tieu|nhat ky phan tam|quick reset|tien ich|extension|widget|thong bao|che do toi|giao dien|ngon ngu|cap nhat|gop y|bao loi|tro choi|game|ghep cap|dung hay sai|tro ly ai|dong bo|study room|class|deck|card|friend|block|message|bubble|dark mode|theme|notification|update)/;
+  /(focusly|focus shield|shield|nghiem ngat|strict|pomodoro|phien (hoc|tap trung)|tap trung|flashcard|bo the|the ghi nho|on tap|quiz|bo cau hoi|on thi|ky thi|tai lieu|thu vien|ban be|ket ban|xep hang|tin nhan|nhan tin|nhom|chan |bo chan|thu hoi|chuyen tiep|bong bong|phong hoc|lop hoc|giao bai|bao cao tuan|chuoi ngay|streak|nhiem vu|ke hoach|mon hoc|muc tieu|nhat ky phan tam|quick reset|tien ich|extension|widget|thong bao|che do toi|giao dien|ngon ngu|cap nhat|gop y|bao loi|tro choi|game|ghep cap|dung hay sai|khu vuon|hat giong|trong cay|garden|sudoku|2048|hit tho|tro ly ai|dong bo|study room|class|deck|card|friend|block|message|bubble|dark mode|theme|notification|update)/;
 
 const sectionById = (lang: 'vi' | 'en', id: string) => G[lang].find((s) => s.id === id);
 

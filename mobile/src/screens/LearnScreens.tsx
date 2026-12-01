@@ -38,7 +38,7 @@ export function LearnScreen() {
           { icon: 'ai', label: tr('Trợ lý AI'), onPress: () => nav.navigate('AIChat', {}) },
           { icon: 'target', label: tr('Ôn thi'), onPress: () => nav.navigate('Exams') },
           { icon: 'library', label: tr('Thư viện cộng đồng'), onPress: () => nav.navigate('Library') },
-          { icon: 'zap', label: tr('Trò chơi ôn bài'), note: tr('Ghép cặp · Đúng hay sai'), onPress: () => nav.navigate('Games') },
+          { icon: 'zap', label: tr('Trò chơi'), note: tr('Thư giãn · 2048 · Sudoku · Khu vườn'), onPress: () => nav.navigate('Games') },
         ]}
       />
       <Button title={due.length ? tr('Ôn {0} thẻ ngay', due.length) : tr('Đã ôn xong hôm nay')} icon="cards" variant={due.length ? 'marker' : 'secondary'} disabled={!due.length} onPress={() => nav.navigate('Review', {})} />
