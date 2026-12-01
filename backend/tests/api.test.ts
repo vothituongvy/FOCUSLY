@@ -104,6 +104,37 @@ describe('Learning + Focus Session', () => {
     expect(dash.body.studyTime.todaySeconds).toBeGreaterThanOrEqual(20 * 60);
   });
 
+  it('phiên nghiêm ngặt khác Focus Shield thường (lưu cờ strict, trạng thái Shield)', async () => {
+    // Focus Shield thường
+    const a = await request(app).post('/api/sessions').set(auth()).send({ goal: 'shield', shieldEnabled: true, strict: false });
+    expect(a.status).toBe(201);
+    expect(a.body.session.strict).toBe(false);
+    let st = await request(app).get('/api/shield/state').set(auth());
+    expect(st.body.active).toBe(true);
+    expect(st.body.strict).toBe(false);
+    await request(app).post(`/api/sessions/${a.body.session.id}/break`).set(auth()).send({});
+    st = await request(app).get('/api/shield/state').set(auth());
+    expect(st.body.active).toBe(true); // giờ nghỉ: vẫn hiện trang nhắc (có nút vào)
+    expect(st.body.onBreak).toBe(true);
+    expect(st.body.strict).toBe(false);
+    await request(app).post(`/api/sessions/${a.body.session.id}/end`).set(auth()).send({});
+
+    // Nghiêm ngặt: luôn bật Shield, giữ khoá cả trong giờ nghỉ
+    const b = await request(app).post('/api/sessions').set(auth()).send({ goal: 'strict', shieldEnabled: false, strict: true });
+    expect(b.status).toBe(201);
+    expect(b.body.session.strict).toBe(true);
+    expect(b.body.session.shieldEnabled).toBe(true);
+    st = await request(app).get('/api/shield/state').set(auth());
+    expect(st.body.strict).toBe(true);
+    await request(app).post(`/api/sessions/${b.body.session.id}/break`).set(auth()).send({});
+    st = await request(app).get('/api/shield/state').set(auth());
+    expect(st.body.strict).toBe(true);
+    expect(st.body.onBreak).toBe(true);
+    await request(app).post(`/api/sessions/${b.body.session.id}/end`).set(auth()).send({});
+    st = await request(app).get('/api/shield/state').set(auth());
+    expect(st.body.strict).toBe(false);
+  });
+
   it('sync push idempotent theo mutationId', async () => {
     const mutations = [{ mutationId: 'm-1', entity: 'subjects', op: 'create', clientId: 'c-subj-2', data: { name: 'Tiếng Anh' } }];
     const a = await request(app).post('/api/sync/push').set(auth()).send({ mutations });

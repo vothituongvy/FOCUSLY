@@ -22,6 +22,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { TranslateSheet } from '../components/TranslateSheet';
 import { tr } from '../i18n';
 import { showAlert } from '../components/Dialog';
+import { api } from '../api/client';
 
 type Level = 'off' | 'shield' | 'strict';
 const LEVELS: { id: Level; name: string; line: string; icon: IconName }[] = [
@@ -286,11 +287,37 @@ function Running({ session }: { session: FocusSession }) {
   );
 
   // Focus Shield: phát hiện rời ứng dụng
+  const breakLeftAt = useRef<number | null>(null);
   useEffect(() => {
     if (!session.shieldEnabled) return;
     let pauseTimer: ReturnType<typeof setTimeout> | null = null;
     let remindTimer: ReturnType<typeof setTimeout> | null = null;
     const sub = AppState.addEventListener('change', (state) => {
+      // Phiên nghiêm ngặt trong giờ nghỉ: vẫn không được ra app khác (màn hình đang ghim) – nếu bỏ ghim rồi rời đi thì nhắc + ghi lại
+      if (state === 'background' && session.strict && session.status === 'on_break') {
+        breakLeftAt.current = Date.now();
+        remindTimer = setTimeout(
+          () => showLocalNotification(tr('Phiên nghiêm ngặt'), tr('Giờ nghỉ chỉ dùng FOCUSLY – quay lại app nhé.'), { link: '/focus', tag: 'focus-reminder' }),
+          3000,
+        );
+      }
+      if (state === 'active' && breakLeftAt.current) {
+        const left = breakLeftAt.current;
+        breakLeftAt.current = null;
+        if (remindTimer) {
+          clearTimeout(remindTimer);
+          remindTimer = null;
+        }
+        const secs = Math.round((Date.now() - left) / 1000);
+        if (secs >= 3) {
+          void api('/distractions', {
+            method: 'POST',
+            body: { session: session.id, reason: 'left_app', note: tr('Rời FOCUSLY {0} trong giờ nghỉ của phiên nghiêm ngặt', fmtDuration(secs)), occurredAt: new Date(left + offsetMs).toISOString(), source: 'auto', device: PLATFORM },
+          }).catch(() => undefined);
+          showAlert(tr('Giờ nghỉ vẫn ở trong FOCUSLY nhé'), tr('Bạn đã rời FOCUSLY {0}. Trong phiên nghiêm ngặt, giờ nghỉ chỉ được xem các mục khác trong FOCUSLY – lần này đã được ghi lại.', fmtDuration(secs)));
+          void lockScreen();
+        }
+      }
       if (state === 'background' && session.status === 'active') {
         const left = Date.now();
         leftAt.current = left;
@@ -333,7 +360,7 @@ function Running({ session }: { session: FocusSession }) {
       if (pauseTimer) clearTimeout(pauseTimer);
       if (remindTimer) clearTimeout(remindTimer);
     };
-  }, [session.shieldEnabled, session.status, session.strict, session.goal, appLeave, pause, resume, offsetMs]);
+  }, [session.shieldEnabled, session.status, session.strict, session.goal, session.id, appLeave, pause, resume, offsetMs]);
 
   // Phiên nghiêm ngặt: giữ màn hình được ghim (kể cả khi mở lại app giữa phiên)
   const [pinned, setPinned] = useState<boolean | null>(null);

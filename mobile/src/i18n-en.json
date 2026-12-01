@@ -2109,5 +2109,9 @@
  "Đấu nhanh": "Quick match",
  "Đặt mục tiêu cùng bạn bè – tiến độ tự cập nhật sau mỗi phiên tập trung.": "Set goals with friends – progress updates after every focus session.",
  "Đủ năng lượng để trồng {0} cây!": "Enough energy to plant {0}!",
- "điểm": "points"
+ "điểm": "points",
+ "Giờ nghỉ chỉ dùng FOCUSLY – quay lại app nhé.": "During breaks you can only use FOCUSLY – come back to the app.",
+ "Rời FOCUSLY {0} trong giờ nghỉ của phiên nghiêm ngặt": "Left FOCUSLY for {0} during a strict-session break",
+ "Giờ nghỉ vẫn ở trong FOCUSLY nhé": "Stay inside FOCUSLY during breaks",
+ "Bạn đã rời FOCUSLY {0}. Trong phiên nghiêm ngặt, giờ nghỉ chỉ được xem các mục khác trong FOCUSLY – lần này đã được ghi lại.": "You left FOCUSLY for {0}. In a strict session, breaks are for other FOCUSLY pages only – this was logged."
 }

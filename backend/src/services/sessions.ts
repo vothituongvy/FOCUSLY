@@ -165,6 +165,8 @@ export const startSchema = z.object({
     .partial()
     .optional(),
   shieldEnabled: z.boolean().optional(),
+  /** Phiên nghiêm ngặt (khoá tab / ghim app). Trước đây thiếu trường này nên Zod bỏ đi -> mọi phiên đều thành Focus Shield thường */
+  strict: z.boolean().optional(),
   device: z.enum(['web', 'android', 'ios', 'unknown']).default('web'),
   at: z.coerce.date().optional(),
   /** kết thúc phiên đang mở (trên thiết bị khác) rồi bắt đầu phiên mới */
@@ -223,7 +225,9 @@ export async function startSession(userId: string, body: unknown, clientId?: str
     status: 'active',
     startedAt: at,
     segments: [{ type: 'focus', startedAt: at }],
-    shieldEnabled: data.shieldEnabled ?? user.shield?.autoEnableOnSession ?? true,
+    // nghiêm ngặt luôn kèm Focus Shield
+    shieldEnabled: data.strict ? true : (data.shieldEnabled ?? user.shield?.autoEnableOnSession ?? true),
+    strict: Boolean(data.strict),
     device: data.device,
     lastHeartbeatAt: new Date(),
   });
