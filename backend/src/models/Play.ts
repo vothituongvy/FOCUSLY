@@ -1,7 +1,7 @@
 import { Schema, model } from 'mongoose';
 import { jsonOptions } from './common';
 
-export const PLAY_GAMES = ['tictactoe', 'rps', 'quiz', 'memory', 'connect4', 'word', 'number', 'team_puzzle'] as const;
+export const PLAY_GAMES = ['tictactoe', 'rps', 'quiz', 'memory', 'connect4', 'word', 'number', 'team_puzzle', 'gomoku', 'dots', 'typerace', 'hangman'] as const;
 export type PlayGame = (typeof PLAY_GAMES)[number];
 
 const playerSchema = new Schema(

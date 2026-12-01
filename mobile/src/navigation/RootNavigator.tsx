@@ -257,7 +257,7 @@ export function RootNavigator() {
           <AppStack.Screen name="Chats" component={ChatsScreen} options={{ title: tr('Tin nhắn') }} />
           <AppStack.Screen name="Feedback" component={FeedbackScreen} options={{ title: tr('Góp ý & báo lỗi') }} />
           <AppStack.Screen name="Games" component={GamesScreen} options={{ title: tr('Trò chơi') }} />
-          <AppStack.Screen name="PlayTogether" component={PlayTogetherScreen} options={{ title: tr('Play Together') }} />
+          <AppStack.Screen name="PlayTogether" component={PlayTogetherScreen} options={{ title: tr('Chơi cùng nhau') }} />
           <AppStack.Screen name="Garden" component={GardenScreen} options={{ title: 'Focus Garden' }} />
           <AppStack.Screen name="AdminHome" component={AdminHomeScreen} options={{ title: tr('Quản trị') }} />
           <AppStack.Screen name="AdminFeedback" component={AdminFeedbackScreen} options={{ title: tr('Góp ý & báo lỗi') }} />

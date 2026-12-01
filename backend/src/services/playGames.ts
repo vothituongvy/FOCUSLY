@@ -10,7 +10,21 @@ export const GAME_LIMITS: Record<PlayGame, { min: number; max: number }> = {
   word: { min: 2, max: 6 },
   number: { min: 2, max: 4 },
   team_puzzle: { min: 2, max: 4 },
+  gomoku: { min: 2, max: 2 },
+  dots: { min: 2, max: 4 },
+  typerace: { min: 2, max: 6 },
+  hangman: { min: 2, max: 4 },
 };
+
+/** Cờ caro lớn: bàn 10×10, 5 quân liên tiếp */
+export const GOMOKU_SIZE = 10;
+/** Nối điểm: 3 hàng × 4 cột ô vuông */
+export const DOTS_ROWS = 3;
+export const DOTS_COLS = 4;
+const DOTS_H = (DOTS_ROWS + 1) * DOTS_COLS; // số đoạn ngang
+const DOTS_LINES = DOTS_H + DOTS_ROWS * (DOTS_COLS + 1);
+const TYPERACE_MS = 90_000;
+const HANGMAN_MAX_WRONG = 6;
 
 type Player = { id: string };
 type QuizQuestion = { prompt: string; options: string[]; answer: number; topic: string };
@@ -53,7 +67,11 @@ type NumberState = {
   startedAt: number;
 };
 type TeamState = { target: string; question: string; clues: Record<string, string>; solved: boolean; attempts: number };
-export type GameState = TttState | RpsState | QuizState | MemoryState | ConnectState | WordState | NumberState | TeamState;
+type GomokuState = { board: (string | null)[]; turn: string; winner: string | null; draw: boolean; last: number | null };
+type DotsState = { lines: (string | null)[]; boxes: (string | null)[]; turnIndex: number; scores: Record<string, number> };
+type TypeRaceState = { text: string; startedAt: number; endsAt: number; finished: Record<string, number>; scores: Record<string, number> };
+type HangmanState = { word: string; hint: string; guessed: string[]; wrong: number; turnIndex: number; scores: Record<string, number> };
+export type GameState = GomokuState | DotsState | TypeRaceState | HangmanState | TttState | RpsState | QuizState | MemoryState | ConnectState | WordState | NumberState | TeamState;
 
 export type GameMoveResult = { state: GameState; complete: boolean; winner: string | null };
 
@@ -84,6 +102,61 @@ const WORDS = new Set(
   'about above actor acute admit adopt adult after again agent agree ahead alarm album alert alien alive allow alone along alter among angel angry apart apple apply arena argue arise armor around arrow aside asset audio avoid award aware bacon basic beach began begin being below bench birth black blame blind block board brain bread break brick brief bring broad brown brush build bunch buyer cable calm camel camera candle carbon career carpet carry catch cause chain chair charm chart chase cheap check chest chief child civil claim class clean clear climb clock close cloud coach coast color comic coming common coral corner cotton could count court cover craft crash cream crime cross crowd crown curve cycle dance dated dealt decade delay depth dream dress drink drive earth eight elbow elect elite empty enemy enjoy enter entry equal error event every exact exist extra faint faith fancy fatal fault favor feast fence field fifth fifty fight final first flame flash fleet floor flour focus force frame fresh front fruit future giant given glass globe glory going grace grade grand grant grass great green group guard guess guest guide habit happy heart heavy hello honey honor horse hotel house human humor ideal image imply index inner input ivory jolly joint judge juice knife known label labor later laugh layer learn lease least leave legal level light limit local logic loose loyal lucky lunch magic major maker march match maybe medal media mercy metal meter might minor model money month moral motor mount mouse mouth movie music name native nerve never newly night noble noise north noted novel nurse occur ocean offer often order other ought owner paint panel paper party peace phase phone photo piece pilot pitch place plain plane plant plate point power press price pride prime print prize proof proud quick quiet quite raise range rapid ratio reach ready relax reply right river robot rough round route royal rural scale scene scope score sense serve seven sharp sheet shelf shell shine shirt shock short sight silly since skill sleep small smart smoke solid solve sorry sound south space spare speak speed spend sport staff stage start state steam steel stick still stone store story strip sugar super sweet table taken taste teach teeth thank their theme there thick thing think third those three throw tight time tired title today token topic total touch tough tower track trade train treat trend trial trick truck truly trust truth twice under union unity until upper urban usage usual value video visit vital voice waste watch water weird where which while white whole woman world worry write wrong young youth'
     .split(' '),
 );
+
+const TYPERACE_TEXTS = [
+  'Small steps every day lead to big results.',
+  'Focus on one task at a time and finish it well.',
+  'Take a short break, then get back to work with fresh energy.',
+  'Learning is a habit, not a single event.',
+  'Turn off distractions and give your mind some quiet space.',
+  'Review your notes today so you remember them tomorrow.',
+  'Done is better than perfect when you are just getting started.',
+  'A clear plan makes a busy day feel lighter.',
+];
+
+const HANGMAN_WORDS: { word: string; hint: string }[] = [
+  { word: 'LIBRARY', hint: 'Nơi mượn sách để đọc' },
+  { word: 'NOTEBOOK', hint: 'Dùng để ghi chép bài' },
+  { word: 'TEACHER', hint: 'Người dạy học' },
+  { word: 'PENCIL', hint: 'Dụng cụ viết, tẩy được' },
+  { word: 'SCIENCE', hint: 'Môn học về tự nhiên' },
+  { word: 'HISTORY', hint: 'Môn học về quá khứ' },
+  { word: 'KEYBOARD', hint: 'Dùng để gõ chữ vào máy tính' },
+  { word: 'PLANET', hint: 'Trái Đất là một …' },
+  { word: 'GARDEN', hint: 'Nơi trồng hoa và cây' },
+  { word: 'COFFEE', hint: 'Đồ uống giúp tỉnh táo' },
+  { word: 'HOLIDAY', hint: 'Ngày nghỉ lễ' },
+  { word: 'MOUNTAIN', hint: 'Cao hơn đồi rất nhiều' },
+  { word: 'RAINBOW', hint: 'Xuất hiện sau mưa, có 7 màu' },
+  { word: 'CALENDAR', hint: 'Xem ngày tháng ở đây' },
+];
+
+/** Các đoạn bao quanh ô (r,c) trong trò Nối điểm */
+export function dotsBoxEdges(r: number, c: number) {
+  return [r * DOTS_COLS + c, (r + 1) * DOTS_COLS + c, DOTS_H + r * (DOTS_COLS + 1) + c, DOTS_H + r * (DOTS_COLS + 1) + c + 1];
+}
+
+/** Có đủ 5 quân liên tiếp đi qua ô i không */
+export function gomokuWins(board: (string | null)[], i: number) {
+  const mark = board[i];
+  if (!mark) return false;
+  const r0 = Math.floor(i / GOMOKU_SIZE);
+  const c0 = i % GOMOKU_SIZE;
+  for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+    let count = 1;
+    for (const sign of [1, -1]) {
+      let r = r0 + dr * sign;
+      let c = c0 + dc * sign;
+      while (r >= 0 && r < GOMOKU_SIZE && c >= 0 && c < GOMOKU_SIZE && board[r * GOMOKU_SIZE + c] === mark) {
+        count++;
+        r += dr * sign;
+        c += dc * sign;
+      }
+    }
+    if (count >= 5) return true;
+  }
+  return false;
+}
 
 function makeTeamPuzzle(players: Player[]): TeamState {
   const puzzles = [
@@ -122,12 +195,24 @@ export function newGameState(game: PlayGame, players: Player[], now = Date.now()
     const op = randomItem(['+', '-', '×'] as const);
     return { round: 1, rounds: 5, a, b, op, answer: op === '+' ? a + b : op === '-' ? a - b : a * b, answers: {}, scores: scoreRecord(players), startedAt: now };
   }
+  if (game === 'gomoku') return { board: Array(GOMOKU_SIZE * GOMOKU_SIZE).fill(null), turn: ids[0], winner: null, draw: false, last: null };
+  if (game === 'dots') return { lines: Array(DOTS_LINES).fill(null), boxes: Array(DOTS_ROWS * DOTS_COLS).fill(null), turnIndex: 0, scores: scoreRecord(players) };
+  if (game === 'typerace') return { text: randomItem(TYPERACE_TEXTS), startedAt: now, endsAt: now + TYPERACE_MS, finished: {}, scores: scoreRecord(players) };
+  if (game === 'hangman') {
+    const pick = randomItem(HANGMAN_WORDS);
+    return { word: pick.word, hint: pick.hint, guessed: [], wrong: 0, turnIndex: 0, scores: scoreRecord(players) };
+  }
   return makeTeamPuzzle(players);
 }
 
 function winnerFor(scores: Record<string, number>, ids: string[]) {
   const sorted = ids.map((id) => ({ id, score: scores[id] ?? 0 })).sort((a, b) => b.score - a.score);
   return sorted[0]?.score === sorted[1]?.score ? null : sorted[0]?.id ?? null;
+}
+
+function typeRaceWinner(s: TypeRaceState, ids: string[]) {
+  const done = ids.filter((id) => s.finished[id] !== undefined).sort((a, b) => s.finished[a] - s.finished[b]);
+  return done[0] ?? null;
 }
 
 function ticWinner(board: (string | null)[], mark: string) {
@@ -187,6 +272,78 @@ export function applyGameAction(game: PlayGame, current: GameState, userId: stri
     else if (s.board.every(Boolean)) s.draw = true;
     else s.turn = ids.find((id) => id !== userId)!;
     return { state: s, complete: Boolean(s.winner || s.draw), winner: s.winner };
+  }
+
+  if (game === 'gomoku') {
+    const s = state as GomokuState;
+    const size = GOMOKU_SIZE * GOMOKU_SIZE;
+    if (action !== 'move' || !Number.isInteger(value) || Number(value) < 0 || Number(value) >= size) throw badRequest('Nước đi không hợp lệ');
+    if (s.winner || s.draw) throw conflict('Ván chơi đã kết thúc');
+    if (s.turn !== userId) throw conflict('Chưa đến lượt của bạn');
+    const i = Number(value);
+    if (s.board[i] !== null) throw conflict('Ô này đã có quân');
+    s.board[i] = userId === ids[0] ? 'X' : 'O';
+    s.last = i;
+    if (gomokuWins(s.board, i)) s.winner = userId;
+    else if (s.board.every(Boolean)) s.draw = true;
+    else s.turn = ids.find((id) => id !== userId)!;
+    return { state: s, complete: Boolean(s.winner || s.draw), winner: s.winner };
+  }
+
+  if (game === 'dots') {
+    const s = state as DotsState;
+    if (ids[s.turnIndex % ids.length] !== userId) throw conflict('Chưa đến lượt của bạn');
+    if (action !== 'line' || !Number.isInteger(value) || Number(value) < 0 || Number(value) >= DOTS_LINES) throw badRequest('Đoạn nối không hợp lệ');
+    const line = Number(value);
+    if (s.lines[line] !== null) throw conflict('Đoạn này đã được nối');
+    s.lines[line] = userId;
+    let closed = 0;
+    for (let r = 0; r < DOTS_ROWS; r++)
+      for (let c = 0; c < DOTS_COLS; c++) {
+        const b = r * DOTS_COLS + c;
+        if (s.boxes[b] === null && dotsBoxEdges(r, c).includes(line) && dotsBoxEdges(r, c).every((e) => s.lines[e] !== null)) {
+          s.boxes[b] = userId;
+          closed++;
+        }
+      }
+    s.scores[userId] = (s.scores[userId] ?? 0) + closed;
+    if (!closed) s.turnIndex = (s.turnIndex + 1) % ids.length; // khép được ô thì đi tiếp
+    const done = s.boxes.every(Boolean);
+    return { state: s, complete: done, winner: done ? winnerFor(s.scores, ids) : null };
+  }
+
+  if (game === 'typerace') {
+    const s = state as TypeRaceState;
+    if (now >= s.endsAt) return { state: s, complete: true, winner: typeRaceWinner(s, ids) };
+    if (action !== 'finish' || typeof value !== 'string') throw badRequest('Hành động không hợp lệ');
+    if (s.finished[userId] !== undefined) throw conflict('Bạn đã về đích');
+    const norm = (t: string) => t.trim().replace(/\s+/g, ' ');
+    if (norm(value) !== norm(s.text)) throw badRequest('Câu gõ chưa khớp, kiểm tra lại từng chữ nhé');
+    const ms = now - s.startedAt;
+    s.finished[userId] = ms;
+    const rank = Object.keys(s.finished).length;
+    s.scores[userId] = Math.max(10, 100 - (rank - 1) * 20) + Math.max(0, 60 - Math.floor(ms / 1000));
+    const done = rank >= ids.length;
+    return { state: s, complete: done, winner: done ? typeRaceWinner(s, ids) : null };
+  }
+
+  if (game === 'hangman') {
+    const s = state as HangmanState;
+    if (ids[s.turnIndex % ids.length] !== userId) throw conflict('Chưa đến lượt của bạn');
+    const letter = typeof value === 'string' ? value.trim().toUpperCase() : '';
+    if (action !== 'guess' || !/^[A-Z]$/.test(letter)) throw badRequest('Hãy chọn một chữ cái A–Z');
+    if (s.guessed.includes(letter)) throw conflict('Chữ này đã được đoán');
+    s.guessed.push(letter);
+    const hits = [...s.word].filter((ch) => ch === letter).length;
+    if (hits) s.scores[userId] = (s.scores[userId] ?? 0) + hits * 10;
+    else {
+      s.wrong += 1;
+      s.turnIndex = (s.turnIndex + 1) % ids.length;
+    }
+    const solved = [...s.word].every((ch) => s.guessed.includes(ch));
+    if (solved) s.scores[userId] = (s.scores[userId] ?? 0) + 30; // thưởng người đoán chữ cuối
+    const done = solved || s.wrong >= HANGMAN_MAX_WRONG;
+    return { state: s, complete: done, winner: done ? winnerFor(s.scores, ids) : null };
   }
 
   if (game === 'rps') {
@@ -339,6 +496,27 @@ export function publicGameState(game: PlayGame, state: GameState, userId: string
     const s = copy as NumberState;
     return { round: s.round, rounds: s.rounds, a: s.a, b: s.b, op: s.op, answers: Object.keys(s.answers), scores: s.scores, complete: s.round > s.rounds };
   }
+  if (game === 'dots') {
+    const s = copy as DotsState;
+    return { ...s, rows: DOTS_ROWS, cols: DOTS_COLS };
+  }
+  if (game === 'typerace') {
+    const s = copy as TypeRaceState;
+    return { text: s.text, finished: s.finished, scores: s.scores, remainingSeconds: Math.max(0, Math.ceil((s.endsAt - Date.now()) / 1000)) };
+  }
+  if (game === 'hangman') {
+    const s = copy as HangmanState;
+    const over = s.wrong >= HANGMAN_MAX_WRONG || [...s.word].every((ch) => s.guessed.includes(ch));
+    return {
+      mask: [...s.word].map((ch) => (over || s.guessed.includes(ch) ? ch : null)),
+      hint: s.hint,
+      guessed: s.guessed,
+      wrong: s.wrong,
+      maxWrong: HANGMAN_MAX_WRONG,
+      turnIndex: s.turnIndex,
+      scores: s.scores,
+    };
+  }
   if (game === 'team_puzzle') {
     const s = copy as TeamState;
     return { question: s.question, clue: s.clues[userId] ?? '', solved: s.solved, attempts: s.attempts };
@@ -346,7 +524,13 @@ export function publicGameState(game: PlayGame, state: GameState, userId: string
   return copy as unknown as Record<string, unknown>;
 }
 
+/** Trò có giới hạn thời gian: hết giờ thì kết thúc ván */
+export function isExpired(game: PlayGame, state: GameState, now = Date.now()) {
+  return (game === 'word' || game === 'typerace') && now >= Number((state as { endsAt?: number }).endsAt ?? 0);
+}
+
 export function expireGame(game: PlayGame, state: GameState, playerIds: string[], now = Date.now()) {
+  if (game === 'typerace') return typeRaceWinner(state as TypeRaceState, playerIds);
   if (game !== 'word') return null;
   const s = state as WordState;
   return now >= s.endsAt ? winnerFor(s.scores, playerIds) : null;

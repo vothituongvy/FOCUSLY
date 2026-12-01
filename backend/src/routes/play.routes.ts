@@ -21,7 +21,7 @@ import { getActiveSession } from '../services/sessions';
 import { emitToUser } from '../services/realtime';
 import { notify } from '../services/notifications';
 import { shortCode } from '../services/social/logic';
-import { applyGameAction, expireGame, GAME_LIMITS, GameState, newGameState, publicGameState } from '../services/playGames';
+import { applyGameAction, expireGame, isExpired, GAME_LIMITS, GameState, newGameState, publicGameState } from '../services/playGames';
 
 const router = Router();
 router.use(requireAuth);
@@ -143,7 +143,7 @@ async function loadRoom(id: string, userId: string) {
 
 async function finishExpired(room: InstanceType<typeof PlayRoomModel>) {
   if (room.status !== 'playing') return false;
-  const expired = room.game === 'word' && Date.now() >= Number((room.state as { endsAt?: number }).endsAt ?? 0);
+  const expired = isExpired(room.game as PlayGame, room.state as GameState);
   if (!expired) return false;
   const winner = expireGame(room.game as PlayGame, room.state as GameState, roomPlayerIds(room));
   room.status = 'completed';
@@ -671,8 +671,17 @@ router.get(
   '/gardens',
   ah(async (req, res) => {
     const userId = uid(req);
-    const gardens = await SharedGardenModel.find({ members: { $elemMatch: { user: userId, accepted: true } }, deletedAt: null }).sort({ updatedAt: -1 }).limit(30);
-    res.json({ items: gardens.map((garden) => gardenView(garden, userId)) });
+    // gồm cả lời mời chưa nhận (pending: true) để người được mời thấy và tham gia ngay
+    const gardens = await SharedGardenModel.find({ 'members.user': userId, deletedAt: null }).sort({ updatedAt: -1 }).limit(30);
+    const owners = await UserModel.find({ _id: { $in: gardens.map((g) => g.owner) } }).select('name').lean();
+    const ownerName = new Map(owners.map((u) => [String(u._id), u.name]));
+    res.json({
+      items: gardens.map((garden) => ({
+        ...gardenView(garden, userId),
+        ownerName: ownerName.get(String(garden.owner)) ?? 'Người học',
+        pending: !garden.members.some((member) => String(member.user) === userId && member.accepted),
+      })),
+    });
   }),
 );
 
@@ -788,6 +797,64 @@ router.get(
         sessions: item.sessions,
       })),
     });
+  }),
+);
+
+router.post(
+  '/challenges/:id/invite',
+  ah(async (req, res) => {
+    const userId = uid(req);
+    const { friendIds } = parse(z.object({ friendIds: z.array(z.string().regex(/^[a-f0-9]{24}$/i)).min(1).max(30) }), req.body);
+    const challenge = await FocusChallengeModel.findOne({ _id: req.params.id, deletedAt: null });
+    if (!challenge) throw notFound('Không tìm thấy thử thách.');
+    if (String(challenge.owner) !== userId) throw forbidden('Chỉ người tạo mới mời thêm được.');
+    const fresh = (await checkFriends(userId, friendIds)).filter((id) => !challenge.members.some((m) => String(m.user) === id));
+    for (const id of fresh) challenge.members.push({ user: id as never, accepted: false } as never);
+    await challenge.save();
+    if (fresh.length) await inviteFriends(userId, fresh, 'mời bạn tham gia thử thách tập trung', `/play?challenge=${challenge.id}`, challenge.id);
+    res.json({ ok: true, invited: fresh.length });
+  }),
+);
+
+router.delete(
+  '/challenges/:id',
+  ah(async (req, res) => {
+    const userId = uid(req);
+    const challenge = await FocusChallengeModel.findOne({ _id: req.params.id, deletedAt: null });
+    if (!challenge) throw notFound('Không tìm thấy thử thách.');
+    // người tạo: xoá thử thách; thành viên: rời / từ chối lời mời
+    if (String(challenge.owner) === userId) challenge.deletedAt = new Date() as never;
+    else challenge.members = challenge.members.filter((m) => String(m.user) !== userId) as never;
+    await challenge.save();
+    res.json({ ok: true });
+  }),
+);
+
+router.post(
+  '/gardens/:id/invite',
+  ah(async (req, res) => {
+    const userId = uid(req);
+    const { friendIds } = parse(z.object({ friendIds: z.array(z.string().regex(/^[a-f0-9]{24}$/i)).min(1).max(30) }), req.body);
+    const garden = await loadGarden(req.params.id, userId);
+    const fresh = (await checkFriends(userId, friendIds)).filter((id) => !garden.members.some((m) => String(m.user) === id));
+    for (const id of fresh) garden.members.push({ user: id as never, accepted: false } as never);
+    await garden.save();
+    if (fresh.length) await inviteFriends(userId, fresh, 'mời bạn chăm sóc khu vườn chung', `/play?garden=${garden.code}`, `${garden.id}:${Date.now()}`);
+    res.json({ ok: true, invited: fresh.length });
+  }),
+);
+
+router.delete(
+  '/gardens/:id',
+  ah(async (req, res) => {
+    const userId = uid(req);
+    const garden = await SharedGardenModel.findOne({ _id: req.params.id, deletedAt: null });
+    if (!garden) throw notFound('Không tìm thấy khu vườn.');
+    if (!garden.members.some((m) => String(m.user) === userId)) throw forbidden('Bạn không ở trong khu vườn này.');
+    if (String(garden.owner) === userId) garden.deletedAt = new Date() as never;
+    else garden.members = garden.members.filter((m) => String(m.user) !== userId) as never;
+    await garden.save();
+    res.json({ ok: true });
   }),
 );
 

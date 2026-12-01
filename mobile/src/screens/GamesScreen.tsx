@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { useData } from '../store/data';
 import { colors, fonts } from '../theme';
@@ -7,30 +7,76 @@ import { Button, Card, Chip, Chips, H3, Muted, Row, Screen } from '../components
 import { prefGet, prefSet, tr } from '../i18n';
 import { MemoryGame, RainGame, TypeGame } from './GamesMore';
 import { BreathingGame, ColorSortGame, Game2048, PictureMemoryGame, SudokuGame } from './FunGames';
-import { useNavigation } from '@react-navigation/native';
+import { PlayTogetherScreen } from './PlayTogetherScreen';
+import { GardenScreen } from './GardenScreen';
 
 type FunId = 'breath' | 'sort' | 'picmem' | '2048' | 'sudoku';
-const FUN: { group: 'relax' | 'fun'; id: FunId; emoji: string; title: string; desc: string; time: string }[] = [
-  { group: 'relax', id: 'breath', emoji: '🫧', title: 'Hít thở', desc: 'Hình tròn phóng to, thu nhỏ theo nhịp thở – làm theo để thả lỏng.', time: '1–2 phút' },
-  { group: 'relax', id: 'sort', emoji: '🧪', title: 'Sắp xếp màu', desc: 'Đổ các viên màu sang ống khác sao cho mỗi ống chỉ còn một màu.', time: '1–3 phút' },
-  { group: 'relax', id: 'picmem', emoji: '🖼', title: 'Ghi nhớ hình ảnh', desc: 'Lật thẻ, tìm hai hình giống nhau với ít lượt nhất.', time: '1–3 phút' },
-  { group: 'fun', id: '2048', emoji: '🔢', title: '2048', desc: 'Dồn và ghép các ô cùng số để tạo số lớn hơn – tới được 2048 không?', time: '2–5 phút' },
-  { group: 'fun', id: 'sudoku', emoji: '✏️', title: 'Mini Sudoku', desc: 'Sudoku 4×4 (dễ) hoặc 6×6 (khó): mỗi hàng, cột, khối đủ số không trùng.', time: '3–5 phút' },
+type StudyId = 'match' | 'truefalse' | 'memory' | 'rain' | 'type';
+type Tab = 'relax' | 'fun' | 'study' | 'together' | 'garden';
+
+/** Mỗi nhóm một màu nhấn (dải màu trên thẻ, tab đang chọn) */
+const TONE: Record<Tab, string> = { relax: '#3fae7a', fun: '#6c63ff', study: '#e0a800', together: '#ef6f6c', garden: '#7a9a3a' };
+const TABS: { id: Tab; emoji: string; label: string; hint: string }[] = [
+  { id: 'relax', emoji: '🌿', label: 'Thư giãn', hint: 'Vài phút nhẹ nhàng để đầu óc nghỉ ngơi.' },
+  { id: 'fun', emoji: '🎮', label: 'Giải trí', hint: 'Trò trí tuệ ngắn, phá kỷ lục của chính bạn.' },
+  { id: 'study', emoji: '📚', label: 'Ôn bài', hint: 'Vừa chơi vừa ôn lại flashcard của bạn.' },
+  { id: 'together', emoji: '👥', label: 'Chơi cùng nhau', hint: 'Chơi cùng bạn bè, tạo thử thách tập trung.' },
+  { id: 'garden', emoji: '🌻', label: 'Khu vườn', hint: 'Mỗi phiên tập trung từ 20 phút cho bạn 1 hạt giống.' },
 ];
 
-function GameTile({ emoji, title, desc, badge, onPress }: { emoji: string; title: string; desc: string; badge?: string; onPress: () => void }) {
+function bestOf(keys: string[], lower: boolean): number | null {
+  const vals = keys.map((k) => getBest(k)).filter((v): v is number => v !== null);
+  if (!vals.length) return null;
+  return lower ? Math.min(...vals) : Math.max(...vals);
+}
+const fmt = (v: number | null, f: (n: number) => string) => (v === null ? null : f(v));
+
+interface Entry {
+  id: FunId | StudyId;
+  tab: Tab;
+  emoji: string;
+  title: string;
+  desc: string;
+  tag: string;
+  best?: () => string | null;
+}
+const ENTRIES: Entry[] = [
+  { tab: 'relax', id: 'breath', emoji: '🫧', title: 'Hít thở', desc: 'Làm theo vòng tròn phóng to, thu nhỏ để thả lỏng.', tag: '1–2 phút' },
+  { tab: 'relax', id: 'sort', emoji: '🧪', title: 'Sắp xếp màu', desc: 'Đổ viên màu sang ống khác cho mỗi ống chỉ một màu.', tag: '1–3 phút', best: () => fmt(bestOf(['sort3', 'sort4', 'sort5', 'sort6'], true), (v) => tr('{0} nước', v)) },
+  { tab: 'relax', id: 'picmem', emoji: '🖼', title: 'Ghi nhớ hình ảnh', desc: 'Lật thẻ, tìm hai hình giống nhau với ít lượt nhất.', tag: '1–3 phút', best: () => fmt(getBest('picmem'), (v) => tr('{0} lượt', v)) },
+  { tab: 'fun', id: '2048', emoji: '🔢', title: '2048', desc: 'Dồn và ghép các ô cùng số để tạo số lớn hơn.', tag: '2–5 phút', best: () => fmt(getBest('2048'), (v) => tr('{0} điểm', v)) },
+  { tab: 'fun', id: 'sudoku', emoji: '✏️', title: 'Mini Sudoku', desc: '4×4 (dễ) hoặc 6×6 (khó): không trùng số ở hàng, cột, khối.', tag: '3–5 phút', best: () => fmt(bestOf(['sudoku-easy', 'sudoku-hard'], true), (v) => tr('{0} giây', v)) },
+  { tab: 'study', id: 'match', emoji: '🧩', title: 'Ghép cặp', desc: 'Ghép mặt trước với mặt sau của 6 thẻ nhanh nhất.', tag: 'Dễ', best: () => fmt(getBest('match'), (v) => tr('{0} giây', v)) },
+  { tab: 'study', id: 'truefalse', emoji: '⚡', title: 'Đúng hay sai', desc: '60 giây: đáp án đúng hay sai? Trả lời liên tiếp để nhân điểm.', tag: 'Dễ', best: () => fmt(getBest('truefalse'), (v) => tr('{0} điểm', v)) },
+  { tab: 'study', id: 'memory', emoji: '🧠', title: 'Lật thẻ trí nhớ', desc: '16 thẻ úp: nhớ vị trí để ghép đúng cặp.', tag: 'Vừa', best: () => fmt(getBest('memory'), (v) => tr('{0} lượt', v)) },
+  { tab: 'study', id: 'rain', emoji: '🌧', title: 'Mưa từ', desc: 'Chọn đúng nghĩa trước khi thẻ rơi chạm đáy. 3 mạng.', tag: 'Khó', best: () => fmt(getBest('rain'), (v) => tr('{0} điểm', v)) },
+  { tab: 'study', id: 'type', emoji: '⌨️', title: 'Gõ đáp án', desc: 'Tự gõ mặt sau của thẻ trong 90 giây.', tag: 'Khó', best: () => fmt(getBest('type'), (v) => tr('{0} điểm', v)) },
+];
+
+/** Thẻ trò chơi gọn: 2 cột, dải màu nhóm phía trên, kỷ lục ở cuối */
+function GameTile({ e, onPress }: { e: Entry; onPress: () => void }) {
+  const tone = TONE[e.tab];
+  const best = e.best?.() ?? null;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-      <Card style={{ gap: 4 }}>
-        <Row style={{ flexWrap: 'nowrap' }}>
-          <Text style={{ fontSize: 30 }}>{emoji}</Text>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text, fontFamily: fonts.display }}>{title}</Text>
-            <Muted>{desc}</Muted>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tr(e.title)} style={({ pressed }) => ({ width: '48.5%', opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+      <View style={{ flex: 1, minHeight: 168, borderRadius: 14, borderWidth: 1.5, borderColor: colors.text, backgroundColor: colors.surface, overflow: 'hidden' }}>
+        <View style={{ height: 5, backgroundColor: tone }} />
+        <View style={{ flex: 1, padding: 12, gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: tone + '26' }}>
+              <Text style={{ fontSize: 22 }}>{e.emoji}</Text>
+            </View>
+            <Text style={{ fontSize: 11, fontWeight: '700', color: colors.text2, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1 }}>{tr(e.tag)}</Text>
           </View>
-        </Row>
-        {!!badge && <Text style={{ alignSelf: 'flex-start', fontSize: 12, color: colors.text2, backgroundColor: colors.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' }}>{badge}</Text>}
-      </Card>
+          <Text style={{ fontSize: 15, fontWeight: '800', color: colors.text, fontFamily: fonts.display }}>{tr(e.title)}</Text>
+          <Text style={{ flex: 1, fontSize: 12.5, color: colors.text2, lineHeight: 17 }} numberOfLines={3}>
+            {tr(e.desc)}
+          </Text>
+          <Text style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: '700', color: colors.text, backgroundColor: tone + '26', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' }}>
+            {best ? `🏆 ${best}` : tr('Chưa có kỷ lục')}
+          </Text>
+        </View>
+      </View>
     </Pressable>
   );
 }
@@ -81,8 +127,16 @@ function saveBest(g: string, v: number, lowerIsBetter: boolean) {
 export function GamesScreen() {
   const { decks, cards } = useData();
   const [deck, setDeck] = useState('all');
-  const [game, setGame] = useState<'match' | 'truefalse' | 'memory' | 'rain' | 'type' | FunId | null>(null);
-  const nav = useNavigation<{ navigate: (s: string) => void }>();
+  const [tab, setTabState] = useState<Tab>(() => {
+    const t = prefGet('games.tab');
+    return TABS.some((x) => x.id === t) ? (t as Tab) : 'relax';
+  });
+  const [game, setGame] = useState<FunId | StudyId | null>(null);
+  const [, bump] = useState(0);
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    prefSet('games.tab', t);
+  };
   const pool = useMemo(() => {
     const seen = new Set<string>();
     return cards
@@ -94,9 +148,30 @@ export function GamesScreen() {
   const source = sample ? SAMPLE : pool;
 
   if (game) {
+    const e = ENTRIES.find((x) => x.id === game)!;
+    const tone = TONE[e.tab];
+    const best = e.best?.() ?? null;
     return (
       <Screen>
-        <Button small variant="ghost" title={`← ${tr('Chọn trò khác')}`} onPress={() => setGame(null)} style={{ alignSelf: 'flex-start' }} />
+        <View style={{ borderRadius: 14, borderWidth: 1.5, borderColor: colors.text, backgroundColor: colors.surface, overflow: 'hidden' }}>
+          <View style={{ height: 4, backgroundColor: tone }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8 }}>
+            <Button
+              small
+              variant="ghost"
+              title={`← ${tr('Trò chơi')}`}
+              onPress={() => {
+                setGame(null);
+                bump((n) => n + 1);
+              }}
+            />
+            <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '800', color: colors.text, fontFamily: fonts.display }} numberOfLines={1}>
+              {e.emoji} {tr(e.title)}
+            </Text>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.text, backgroundColor: tone + '26', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' }}>{best ? `🏆 ${best}` : '🏆 —'}</Text>
+          </View>
+        </View>
+        {e.tab === 'study' && sample && <Muted style={{ textAlign: 'center' }}>{tr('Đang dùng bộ thẻ mẫu vì bộ đã chọn chưa đủ 6 thẻ.')}</Muted>}
         {game === 'breath' ? (
           <BreathingGame />
         ) : game === 'sort' ? (
@@ -121,58 +196,56 @@ export function GamesScreen() {
       </Screen>
     );
   }
+
+  const current = TABS.find((t) => t.id === tab)!;
   return (
     <Screen>
-      <Muted>{tr('Trò chơi ngắn cho giờ nghỉ: thư giãn, giải trí, chăm khu vườn tập trung, hoặc vừa chơi vừa ôn flashcard.')}</Muted>
-      <Button title={`🎮 ${tr('Play Together')}`} variant="secondary" onPress={() => nav.navigate('PlayTogether')} />
-      {(['relax', 'fun'] as const).map((grp) => (
-        <View key={grp} style={{ gap: 8 }}>
-          <H3>{grp === 'relax' ? `🌿 ${tr('Thư giãn nhanh')}` : `🎮 ${tr('Giải trí')}`}</H3>
-          {FUN.filter((f) => f.group === grp).map((f) => (
-            <GameTile key={f.id} emoji={f.emoji} title={tr(f.title)} desc={tr(f.desc)} badge={`⏱ ${tr(f.time)}`} onPress={() => setGame(f.id)} />
-          ))}
-        </View>
-      ))}
-      <H3>🌱 {tr('Sáng tạo')}</H3>
-      <GameTile emoji="🌻" title={tr('Focus Garden – Khu vườn tập trung')} desc={tr('Mỗi phiên tập trung từ 20 phút cho bạn 1 hạt giống: trồng cây, chăm vườn và mở khoá đồ trang trí.')} badge={tr('Theo phiên học')} onPress={() => nav.navigate('Garden')} />
-      <H3>📚 {tr('Ôn bài bằng flashcard')}</H3>
-      <Text style={{ fontWeight: '700', color: colors.text }}>{tr('Lấy thẻ từ')}</Text>
-      <Chips>
-        <Chip label={tr('Tất cả bộ thẻ')} active={deck === 'all'} onPress={() => setDeck('all')} />
-        {decks
-          .filter((d) => !(d as { deletedAt?: string | null }).deletedAt)
-          .map((d) => (
-            <Chip key={d.id} label={d.title} active={deck === d.id} onPress={() => setDeck(d.id)} />
-          ))}
-      </Chips>
-      {sample && <Muted>{tr('Bộ này chưa đủ 6 thẻ nên dùng bộ mẫu.')}</Muted>}
-      {(
-        [
-          ['match', '🧩', tr('Ghép cặp'), tr('Ghép mặt trước với mặt sau của 6 thẻ nhanh nhất có thể.'), getBest('match') !== null ? tr('Kỷ lục: {0} giây', getBest('match')!) : tr('Chưa có kỷ lục'), 1],
-          ['truefalse', '⚡', tr('Đúng hay sai'), tr('60 giây: đáp án này đúng hay sai? Trả lời liên tiếp để nhân điểm.'), getBest('truefalse') !== null ? tr('Kỷ lục: {0} điểm', getBest('truefalse')!) : tr('Chưa có kỷ lục'), 1],
-          ['memory', '🧠', tr('Lật thẻ trí nhớ'), tr('16 thẻ úp: lật 2 thẻ mỗi lượt, nhớ vị trí để ghép đúng cặp với ít lượt nhất.'), getBest('memory') !== null ? tr('Kỷ lục: {0} lượt', getBest('memory')!) : tr('Chưa có kỷ lục'), 2],
-          ['rain', '🌧', tr('Mưa từ'), tr('Thẻ rơi ngày càng nhanh – chọn đúng nghĩa trước khi chạm đáy. 3 mạng.'), getBest('rain') !== null ? tr('Kỷ lục: {0} điểm', getBest('rain')!) : tr('Chưa có kỷ lục'), 3],
-          ['type', '⌨️', tr('Gõ đáp án'), tr('Không có lựa chọn: tự gõ mặt sau của thẻ trong 90 giây. Khó nhất!'), getBest('type') !== null ? tr('Kỷ lục: {0} điểm', getBest('type')!) : tr('Chưa có kỷ lục'), 3],
-        ] as const
-      ).map(([id, emoji, title, desc, best, lv]) => (
-        <Pressable key={id} onPress={() => setGame(id)} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-          <Card style={{ gap: 6 }}>
-            <Row style={{ flexWrap: 'nowrap' }}>
-              <Text style={{ fontSize: 32 }}>{emoji}</Text>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text, fontFamily: fonts.display }}>{title}</Text>
-                <Muted>{desc}</Muted>
-              </View>
-            </Row>
-            <Row style={{ flexWrap: 'nowrap' }}>
-              <Text style={{ flex: 1, color: colors.text2, fontSize: 13 }}>{best}</Text>
-              <Text style={{ fontSize: 12, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', color: lv === 3 ? colors.danger : lv === 2 ? colors.onMarker : colors.text2, backgroundColor: lv === 3 ? colors.dangerSoft : lv === 2 ? colors.marker : colors.surface2 }}>
-                {lv === 1 ? tr('Dễ') : lv === 2 ? tr('Vừa') : tr('Khó')}
-              </Text>
-            </Row>
-          </Card>
-        </Pressable>
-      ))}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8 }} style={{ marginHorizontal: -4 }}>
+        {TABS.map((t) => {
+          const on = t.id === tab;
+          return (
+            <Pressable
+              key={t.id}
+              onPress={() => setTab(t.id)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: on ? colors.text : colors.border, backgroundColor: on ? TONE[t.id] + '2e' : colors.surface }}
+            >
+              <Text style={{ fontSize: 15 }}>{t.emoji}</Text>
+              <Text style={{ fontSize: 14, fontWeight: on ? '800' : '600', color: on ? colors.text : colors.text2 }}>{tr(t.label)}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <Muted>{tr(current.hint)}</Muted>
+
+      {tab === 'together' ? (
+        <PlayTogetherScreen embedded />
+      ) : tab === 'garden' ? (
+        <GardenScreen embedded />
+      ) : (
+        <>
+          {tab === 'study' && (
+            <>
+              <Text style={{ fontWeight: '700', color: colors.text }}>{tr('Lấy thẻ từ')}</Text>
+              <Chips>
+                <Chip label={tr('Tất cả bộ thẻ')} active={deck === 'all'} onPress={() => setDeck('all')} />
+                {decks
+                  .filter((d) => !(d as { deletedAt?: string | null }).deletedAt)
+                  .map((d) => (
+                    <Chip key={d.id} label={d.title} active={deck === d.id} onPress={() => setDeck(d.id)} />
+                  ))}
+              </Chips>
+              {sample && <Muted>{tr('Bộ này chưa đủ 6 thẻ nên dùng bộ mẫu.')}</Muted>}
+            </>
+          )}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
+            {ENTRIES.filter((e) => e.tab === tab).map((e) => (
+              <GameTile key={e.id} e={e} onPress={() => setGame(e.id)} />
+            ))}
+          </View>
+        </>
+      )}
     </Screen>
   );
 }

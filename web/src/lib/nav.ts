@@ -28,7 +28,6 @@ export const NAV_GROUPS: { key: string; label: string | null; items: NavItem[] }
       { href: '/exams', label: tr('Ôn thi'), icon: 'target' },
       { href: '/library', label: tr('Thư viện cộng đồng'), icon: 'library' },
       { href: '/games', label: tr('Trò chơi'), icon: 'zap' },
-      { href: '/play', label: tr('Play Together'), icon: 'users' },
     ],
   },
   {

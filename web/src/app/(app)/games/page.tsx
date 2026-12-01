@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useResource } from '@/lib/hooks';
 import type { Card, Deck } from '@/lib/types';
 import { tr } from '@/lib/i18n';
@@ -12,33 +13,78 @@ import { TypeGame } from '@/components/games/TypeGame';
 import { RainGame } from '@/components/games/RainGame';
 import { MemoryGame } from '@/components/games/MemoryGame';
 import { BreathingGame, ColorSortGame, Game2048, PictureMemoryGame, SudokuGame } from '@/components/games/RelaxGames';
+import { PlayTogether } from '@/components/PlayTogether';
+import { GardenBoard } from '@/components/garden/GardenBoard';
 
-/** Trò chơi không cần flashcard: thư giãn & giải trí (Focus Garden là trang riêng) */
 type FunGame = 'breath' | 'sort' | 'picmem' | '2048' | 'sudoku';
-const FUN: { group: 'relax' | 'fun'; id: FunGame; emoji: string; title: string; desc: string; time: string }[] = [
-  { group: 'relax', id: 'breath', emoji: '🫧', title: 'Hít thở', desc: 'Hình tròn phóng to, thu nhỏ theo nhịp thở – làm theo để thả lỏng.', time: '1–2 phút' },
-  { group: 'relax', id: 'sort', emoji: '🧪', title: 'Sắp xếp màu', desc: 'Đổ các viên màu sang ống khác sao cho mỗi ống chỉ còn một màu.', time: '1–3 phút' },
-  { group: 'relax', id: 'picmem', emoji: '🖼', title: 'Ghi nhớ hình ảnh', desc: 'Lật thẻ, tìm hai hình giống nhau với ít lượt nhất.', time: '1–3 phút' },
-  { group: 'fun', id: '2048', emoji: '🔢', title: '2048', desc: 'Dồn và ghép các ô cùng số để tạo số lớn hơn – tới được 2048 không?', time: '2–5 phút' },
-  { group: 'fun', id: 'sudoku', emoji: '✏️', title: 'Mini Sudoku', desc: 'Sudoku 4×4 (dễ) hoặc 6×6 (khó): mỗi hàng, cột, khối đủ số không trùng.', time: '3–5 phút' },
-];
-
-/** Danh sách trò chơi: dễ -> khó */
-const GAMES: { id: Game; emoji: string; title: string; desc: string; level: 1 | 2 | 3; best: (v: number) => string }[] = [
-  { id: 'match', emoji: '🧩', title: 'Ghép cặp', desc: 'Ghép mặt trước với mặt sau của 6 thẻ nhanh nhất có thể.', level: 1, best: (v) => tr('Kỷ lục: {0} giây', v) },
-  { id: 'truefalse', emoji: '⚡', title: 'Đúng hay sai', desc: '60 giây: đáp án này đúng hay sai? Trả lời liên tiếp để nhân điểm.', level: 1, best: (v) => tr('Kỷ lục: {0} điểm', v) },
-  { id: 'memory', emoji: '🧠', title: 'Lật thẻ trí nhớ', desc: '16 thẻ úp: lật 2 thẻ mỗi lượt, nhớ vị trí để ghép đúng cặp với ít lượt nhất.', level: 2, best: (v) => tr('Kỷ lục: {0} lượt', v) },
-  { id: 'rain', emoji: '🌧', title: 'Mưa từ', desc: 'Thẻ rơi ngày càng nhanh – chọn đúng nghĩa trước khi chạm đáy. 3 mạng.', level: 3, best: (v) => tr('Kỷ lục: {0} điểm', v) },
-  { id: 'type', emoji: '⌨️', title: 'Gõ đáp án', desc: 'Không có lựa chọn: tự gõ mặt sau của thẻ trong 90 giây. Khó nhất!', level: 3, best: (v) => tr('Kỷ lục: {0} điểm', v) },
-];
-
 type Game = 'match' | 'truefalse' | 'type' | 'rain' | 'memory';
+type Tab = 'relax' | 'fun' | 'study' | 'together' | 'garden';
+
+/** Mỗi nhóm một màu nhấn riêng (dùng cho dải màu trên thẻ & tab) */
+const TABS: { id: Tab; emoji: string; label: string; hint: string }[] = [
+  { id: 'relax', emoji: '🌿', label: 'Thư giãn', hint: 'Vài phút nhẹ nhàng để đầu óc nghỉ ngơi.' },
+  { id: 'fun', emoji: '🎮', label: 'Giải trí', hint: 'Trò trí tuệ ngắn, phá kỷ lục của chính bạn.' },
+  { id: 'study', emoji: '📚', label: 'Ôn bài', hint: 'Vừa chơi vừa ôn lại flashcard của bạn.' },
+  { id: 'together', emoji: '👥', label: 'Chơi cùng nhau', hint: 'Chơi cùng bạn bè, tạo thử thách tập trung.' },
+  { id: 'garden', emoji: '🌻', label: 'Khu vườn', hint: 'Mỗi phiên tập trung từ 20 phút cho bạn 1 hạt giống.' },
+];
+
+/** Kỷ lục tốt nhất trong các khoá (vd. nhiều cấp độ) */
+function bestOf(keys: string[], lower: boolean): number | null {
+  const vals = keys.map((k) => getBest(k)).filter((v): v is number => v !== null);
+  if (!vals.length) return null;
+  return lower ? Math.min(...vals) : Math.max(...vals);
+}
+
+interface Entry {
+  id: Game | FunGame;
+  tab: Tab;
+  emoji: string;
+  title: string;
+  desc: string;
+  tag: string;
+  best?: () => string | null;
+}
+
+const fmt = (v: number | null, f: (n: number) => string) => (v === null ? null : f(v));
+
+const ENTRIES: Entry[] = [
+  { tab: 'relax', id: 'breath', emoji: '🫧', title: 'Hít thở', desc: 'Làm theo vòng tròn phóng to, thu nhỏ để thả lỏng.', tag: '1–2 phút' },
+  { tab: 'relax', id: 'sort', emoji: '🧪', title: 'Sắp xếp màu', desc: 'Đổ viên màu sang ống khác cho mỗi ống chỉ một màu.', tag: '1–3 phút', best: () => fmt(bestOf(['sort3', 'sort4', 'sort5', 'sort6'], true), (v) => tr('{0} nước', v)) },
+  { tab: 'relax', id: 'picmem', emoji: '🖼', title: 'Ghi nhớ hình ảnh', desc: 'Lật thẻ, tìm hai hình giống nhau với ít lượt nhất.', tag: '1–3 phút', best: () => fmt(getBest('picmem'), (v) => tr('{0} lượt', v)) },
+  { tab: 'fun', id: '2048', emoji: '🔢', title: '2048', desc: 'Dồn và ghép các ô cùng số để tạo số lớn hơn.', tag: '2–5 phút', best: () => fmt(getBest('2048'), (v) => tr('{0} điểm', v)) },
+  { tab: 'fun', id: 'sudoku', emoji: '✏️', title: 'Mini Sudoku', desc: '4×4 (dễ) hoặc 6×6 (khó): không trùng số ở hàng, cột, khối.', tag: '3–5 phút', best: () => fmt(bestOf(['sudoku-easy', 'sudoku-hard'], true), (v) => tr('{0} giây', v)) },
+  { tab: 'study', id: 'match', emoji: '🧩', title: 'Ghép cặp', desc: 'Ghép mặt trước với mặt sau của 6 thẻ nhanh nhất.', tag: 'Dễ', best: () => fmt(getBest('match'), (v) => tr('{0} giây', v)) },
+  { tab: 'study', id: 'truefalse', emoji: '⚡', title: 'Đúng hay sai', desc: '60 giây: đáp án đúng hay sai? Trả lời liên tiếp để nhân điểm.', tag: 'Dễ', best: () => fmt(getBest('truefalse'), (v) => tr('{0} điểm', v)) },
+  { tab: 'study', id: 'memory', emoji: '🧠', title: 'Lật thẻ trí nhớ', desc: '16 thẻ úp: nhớ vị trí để ghép đúng cặp.', tag: 'Vừa', best: () => fmt(getBest('memory'), (v) => tr('{0} lượt', v)) },
+  { tab: 'study', id: 'rain', emoji: '🌧', title: 'Mưa từ', desc: 'Chọn đúng nghĩa trước khi thẻ rơi chạm đáy. 3 mạng.', tag: 'Khó', best: () => fmt(getBest('rain'), (v) => tr('{0} điểm', v)) },
+  { tab: 'study', id: 'type', emoji: '⌨️', title: 'Gõ đáp án', desc: 'Tự gõ mặt sau của thẻ trong 90 giây.', tag: 'Khó', best: () => fmt(getBest('type'), (v) => tr('{0} điểm', v)) },
+];
+
+const isTab = (v: string | null): v is Tab => !!v && TABS.some((t) => t.id === v);
 
 export default function GamesPage() {
+  return (
+    <Suspense fallback={<Spinner />}>
+      <GamesInner />
+    </Suspense>
+  );
+}
+
+function GamesInner() {
+  const params = useSearchParams();
+  const router = useRouter();
   const decks = useResource<{ items: Deck[] }>('/decks', ['decks']);
   const cards = useResource<{ items: Card[] }>('/cards?limit=1000', ['cards']);
   const [deck, setDeck] = useState<string>('all');
+  const [tab, setTabState] = useState<Tab>(() => (isTab(params.get('tab')) ? (params.get('tab') as Tab) : 'relax'));
   const [game, setGame] = useState<Game | FunGame | null>(null);
+  const [, bump] = useState(0);
+
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    router.replace(`/games?tab=${t}`, { scroll: false });
+  };
 
   const pool = useMemo<GameCard[]>(() => {
     const all = (cards.data?.items ?? []).filter((c) => !c.suspended && (deck === 'all' || c.deck === deck));
@@ -47,94 +93,27 @@ export default function GamesPage() {
   const usingSample = pool.length < 6;
   const source = usingSample ? SAMPLE : pool;
 
-  if (!cards.data || !decks.data) return <Spinner />;
-
-  return (
-    <div className="col" style={{ gap: 20 }}>
-      <div className="page-header">
-        <div>
-          <h1>{tr('Trò chơi')}</h1>
-          <p className="muted">{tr('Trò chơi ngắn cho giờ nghỉ: thư giãn, giải trí, chăm khu vườn tập trung, hoặc vừa chơi vừa ôn flashcard.')}</p>
-        </div>
-        <Link href="/play" className="card row between" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <span><b>🎮 {tr('Play Together')}</b><span className="muted small" style={{ display: 'block' }}>{tr('Chơi multiplayer, tạo thử thách focus và cùng chăm sóc Shared Garden.')}</span></span>
-          <span className="btn sm">{tr('Mở')}</span>
-        </Link>
-      </div>
-
-      {!game ? (
-        <>
-          {(['relax', 'fun'] as const).map((grp) => (
-            <section key={grp} className="games-section">
-              <h2>{grp === 'relax' ? `🌿 ${tr('Thư giãn nhanh')}` : `🎮 ${tr('Giải trí')}`}</h2>
-              <div className="game-grid">
-                {FUN.filter((g) => g.group === grp).map((g) => (
-                  <button key={g.id} className="game-card" onClick={() => setGame(g.id)}>
-                    <span className="row between" style={{ width: '100%' }}>
-                      <span className="game-emoji" aria-hidden>{g.emoji}</span>
-                      <span className="badge">⏱ {tr(g.time)}</span>
-                    </span>
-                    <b>{tr(g.title)}</b>
-                    <span className="muted small">{tr(g.desc)}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
-          <section className="games-section">
-            <h2>🌱 {tr('Sáng tạo')}</h2>
-            <div className="game-grid">
-              <Link href="/garden" className="game-card" style={{ textDecoration: 'none' }}>
-                <span className="row between" style={{ width: '100%' }}>
-                  <span className="game-emoji" aria-hidden>🌻</span>
-                  <span className="badge">{tr('Theo phiên học')}</span>
-                </span>
-                <b>{tr('Focus Garden – Khu vườn tập trung')}</b>
-                <span className="muted small">{tr('Mỗi phiên tập trung từ 20 phút cho bạn 1 hạt giống: trồng cây, chăm vườn và mở khoá đồ trang trí.')}</span>
-              </Link>
-            </div>
-          </section>
-          <h2 style={{ fontSize: 18, margin: '4px 0 0' }}>📚 {tr('Ôn bài bằng flashcard')}</h2>
-          <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-            <label className="row" style={{ gap: 8 }}>
-              <span className="muted small">{tr('Lấy thẻ từ')}</span>
-              <select className="filter" value={deck} onChange={(e) => setDeck(e.target.value)}>
-                <option value="all">{tr('Tất cả bộ thẻ')}</option>
-                {decks.data.items.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {usingSample && (
-              <span className="small muted">
-                {tr('Bộ này chưa đủ 6 thẻ nên dùng bộ mẫu.')} <Link href="/learn">{tr('Tạo flashcard')}</Link>
-              </span>
-            )}
-          </div>
-          <div className="game-grid">
-            {GAMES.map((g) => {
-              const best = getBest(g.id);
-              return (
-                <button key={g.id} className="game-card" onClick={() => setGame(g.id)}>
-                  <span className="row between" style={{ width: '100%' }}>
-                    <span className="game-emoji" aria-hidden>{g.emoji}</span>
-                    <span className={`badge ${g.level === 3 ? 'level-hard' : g.level === 2 ? 'in_progress' : ''}`}>{g.level === 1 ? tr('Dễ') : g.level === 2 ? tr('Vừa') : tr('Khó')}</span>
-                  </span>
-                  <b>{tr(g.title)}</b>
-                  <span className="muted small">{tr(g.desc)}</span>
-                  <span className="small">{best !== null ? g.best(best) : tr('Chưa có kỷ lục')}</span>
-                </button>
-              );
-            })}
-          </div>
-        </>
-      ) : (
-        <div className="card col" style={{ gap: 16 }}>
-          <button className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => setGame(null)}>
-            ← {tr('Chọn trò khác')}
+  if (game) {
+    const e = ENTRIES.find((x) => x.id === game)!;
+    const best = e.best?.() ?? null;
+    const back = () => {
+      setGame(null);
+      bump((n) => n + 1); // làm mới kỷ lục trên thẻ
+    };
+    return (
+      <div className={`game-play tone-${e.tab}`}>
+        <div className="game-play-head">
+          <button className="btn ghost sm" onClick={back}>
+            ← {tr('Trò chơi')}
           </button>
+          <div className="game-play-title">
+            <span aria-hidden>{e.emoji}</span>
+            <b>{tr(e.title)}</b>
+          </div>
+          <span className="game-play-best">{best ? `🏆 ${best}` : tr('Chưa có kỷ lục')}</span>
+        </div>
+        {e.tab === 'study' && usingSample && <p className="small muted center">{tr('Đang dùng bộ thẻ mẫu vì bộ đã chọn chưa đủ 6 thẻ.')}</p>}
+        <div className="game-stage">
           {game === 'breath' ? (
             <BreathingGame />
           ) : game === 'sort' ? (
@@ -157,6 +136,77 @@ export default function GamesPage() {
             <TypeGame cards={source} />
           )}
         </div>
+      </div>
+    );
+  }
+
+  const current = TABS.find((t) => t.id === tab)!;
+
+  return (
+    <div className="col" style={{ gap: 16 }}>
+      <div className="page-header">
+        <div>
+          <h1>{tr('Trò chơi')}</h1>
+          <p className="muted">{tr('Trò chơi ngắn cho giờ nghỉ: thư giãn, giải trí, chăm khu vườn tập trung, hoặc vừa chơi vừa ôn flashcard.')}</p>
+        </div>
+      </div>
+
+      <div className="tabs games-tabs" role="tablist">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id} className={`tab tone-${t.id} ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
+            <span aria-hidden>{t.emoji}</span> {tr(t.label)}
+          </button>
+        ))}
+      </div>
+      <p className="muted small" style={{ margin: '-6px 0 0' }}>{tr(current.hint)}</p>
+
+      {tab === 'together' ? (
+        <PlayTogether embedded />
+      ) : tab === 'garden' ? (
+        <GardenBoard embedded />
+      ) : (
+        <>
+          {tab === 'study' && (
+            <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              <label className="row" style={{ gap: 8 }}>
+                <span className="muted small">{tr('Lấy thẻ từ')}</span>
+                <select className="filter" value={deck} onChange={(e) => setDeck(e.target.value)} disabled={!decks.data}>
+                  <option value="all">{tr('Tất cả bộ thẻ')}</option>
+                  {(decks.data?.items ?? []).map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!cards.data ? (
+                <Spinner />
+              ) : (
+                usingSample && (
+                  <span className="small muted">
+                    {tr('Bộ này chưa đủ 6 thẻ nên dùng bộ mẫu.')} <Link href="/learn">{tr('Tạo flashcard')}</Link>
+                  </span>
+                )
+              )}
+            </div>
+          )}
+          <div className="game-grid">
+            {ENTRIES.filter((e) => e.tab === tab).map((e) => {
+              const best = e.best?.() ?? null;
+              return (
+                <button key={e.id} className={`game-card tone-${e.tab}`} onClick={() => setGame(e.id)} disabled={e.tab === 'study' && !cards.data}>
+                  <span className="game-card-top">
+                    <span className="game-emoji" aria-hidden>{e.emoji}</span>
+                    <span className="game-tag">{tr(e.tag)}</span>
+                  </span>
+                  <b>{tr(e.title)}</b>
+                  <span className="muted small grow">{tr(e.desc)}</span>
+                  <span className="game-best">{best ? `🏆 ${best}` : tr('Chưa có kỷ lục')}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

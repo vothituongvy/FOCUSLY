@@ -30,7 +30,8 @@ interface GardenView {
   rules: { seedMinMinutes: number };
 }
 
-export function GardenScreen() {
+export function GardenScreen({ embedded = false }: { embedded?: boolean } = {}) {
+  const Wrap = embedded ? EmbeddedWrap : Screen;
   const nav = useNavigation<{ navigate: (s: string, p?: object) => void }>();
   const g = useApi<GardenView>('/garden');
   const [tool, setTool] = useState<{ type: 'plant' | 'decor'; kind: string } | null>(null);
@@ -46,7 +47,7 @@ export function GardenScreen() {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!g.data) return <Screen>{g.error ? <Text style={s.error}>{g.error}</Text> : <Muted>{tr('Đang tải…')}</Muted>}</Screen>;
+  if (!g.data) return <Wrap>{g.error ? <Text style={s.error}>{g.error}</Text> : <Muted>{tr('Đang tải…')}</Muted>}</Wrap>;
   const v = g.data;
   const byIndex = new Map(v.plots.map((p) => [p.i, p]));
 
@@ -69,7 +70,7 @@ export function GardenScreen() {
   };
 
   return (
-    <Screen>
+    <Wrap>
       <Muted>{tr('Mỗi phiên tập trung hoàn thành từ {0} phút cho bạn 1 hạt giống. Cây lớn dần khi bạn học tiếp – và không bao giờ héo.', v.rules.seedMinMinutes)}</Muted>
       <Row style={{ flexWrap: 'nowrap' }}>
         {(
@@ -159,8 +160,13 @@ export function GardenScreen() {
         </View>
         <Muted style={{ fontSize: 12 }}>{tr('Đồ trang trí mở khoá theo số cây trưởng thành. Đặt lại ở ô khác để dời chỗ.')}</Muted>
       </Card>
-    </Screen>
+    </Wrap>
   );
+}
+
+/** Khi nhúng vào tab Khu vườn của màn Trò chơi: không bọc Screen (đã có cuộn bên ngoài) */
+function EmbeddedWrap({ children }: { children: React.ReactNode }) {
+  return <View style={{ gap: 14 }}>{children}</View>;
 }
 
 function Pick({ emoji, label, on, disabled, onPress }: { emoji: string; label: string; on?: boolean; disabled?: boolean; onPress: () => void }) {
