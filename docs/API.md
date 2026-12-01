@@ -154,6 +154,35 @@ Socket: `notification:new`, `notification:read`. Bộ nhắc chạy mỗi phút 
 
 Sync: `/sync/push` hỗ trợ thêm `entity: cards, op: review` và `entity: quizAttempts, op: create` (offline).
 
+# Play Together
+
+Các endpoint dưới đây yêu cầu đăng nhập. Kết quả nước đi và điểm số được xác thực, lưu bởi server; sự kiện `play:update` báo cho thành viên trong phòng tải trạng thái mới. Game chỉ được tạo/tham gia khi người dùng không có phiên focus đang chạy hoặc đang trong giờ nghỉ. Ván đang chơi không bị đóng khi hết giờ nghỉ.
+
+| Method | Path | Mô tả |
+|---|---|---|
+| GET | `/play/lobby` | Danh sách game, trạng thái focus, phòng của bạn và bạn bè |
+| POST | `/play/rooms` | `{ game, name? }` tạo phòng chờ |
+| POST | `/play/rooms/join` | `{ code }` tham gia bằng mã |
+| POST | `/play/match` | `{ game }` tìm trận nhanh |
+| GET | `/play/rooms/:id` | Trạng thái phòng; dữ liệu ẩn (đáp án quiz/thẻ úp/manh mối riêng) chỉ được lọc theo người xem |
+| POST | `/play/rooms/:id/start` | Chủ phòng bắt đầu sau khi đủ người |
+| POST | `/play/rooms/:id/action` | `{ action, value? }` gửi nước đi/đáp án |
+| POST | `/play/rooms/:id/chat` · `/reaction` · `/invite` · `/leave` · `/ping` | Chat, biểu cảm, mời bạn, rời phòng và heartbeat |
+| GET | `/play/history` · `/play/leaderboard` | Lịch sử trận và bảng xếp hạng bạn bè 7 ngày |
+| GET/POST | `/play/challenges` | Danh sách/tạo thử thách `{ name, kind, target, startsAt?, endsAt, friendIds? }` |
+| POST | `/play/challenges/:id/join` | Chấp nhận lời mời thử thách |
+| GET/POST | `/play/together` | Danh sách/tạo nhóm Focus Together `{ name, targetMinutes, durationHours?, friendIds? }` |
+| POST | `/play/together/join` | `{ code }` tham gia nhóm được mời |
+| POST | `/play/together/:id/play` | `{ game }` mở phòng chơi sau khi các thành viên hoàn thành mục tiêu focus |
+| GET/POST | `/play/gardens` | Danh sách/tạo Shared Garden `{ name, friendIds? }` |
+| POST | `/play/gardens/join` | `{ code }` tham gia vườn được mời |
+| GET | `/play/gardens/:id` · `/:id/visits` | Xem khu vườn và đóng góp thành viên |
+| POST | `/play/gardens/:id/plant` | `{ i, kind }` trồng cây bằng 60 phút năng lượng nhóm |
+
+Game: `tictactoe`, `rps`, `quiz`, `memory`, `connect4`, `word`, `number`, `team_puzzle`. Hoàn tất phiên focus đóng góp phút cho Focus Together và Shared Garden; thử thách đọc tiến độ từ phiên/nhiệm vụ đã hoàn thành. Socket bổ sung: `play:update`, `play:reaction`, `play:social`.
+
+Sau khi deploy schema mới, chạy `npm run db:indexes` trong thư mục `backend` để tạo index cho phòng chơi và bản ghi đóng góp.
+
 # Phase 3 – Smart Learning
 
 | Method | Path | Mô tả |

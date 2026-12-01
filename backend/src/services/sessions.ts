@@ -5,6 +5,7 @@ import { DistractionModel } from '../models/Distraction';
 import { UserModel } from '../models/User';
 import { badRequest, conflict, notFound, parse } from '../utils/http';
 import { emitToUser, notifyChange } from './realtime';
+import { recordFocusContribution } from './playSocial';
 import { findOwned, updateEntity } from './entities';
 
 /** Sau bao lâu không có heartbeat thì coi như app đã đóng / mất mạng */
@@ -305,7 +306,11 @@ export const endSchema = z.object({
 export async function endSession(userId: string, id: string, body: unknown) {
   const data = parse(endSchema, body ?? {});
   const s = await loadOpen(userId, id);
-  if (s.status === 'completed' || s.status === 'abandoned') return viewSession(s); // idempotent
+  if (s.status === 'completed') {
+    await recordFocusContribution(userId, String(s._id), s.actualFocusSeconds, s.endedAt ?? new Date());
+    return viewSession(s);
+  }
+  if (s.status === 'abandoned') return viewSession(s);
   const at = clampAt(s, data.at);
   undoAutoPauseIfNeeded(s, at);
   closeOpenSegment(s, at, 'end');
@@ -318,6 +323,8 @@ export async function endSession(userId: string, id: string, body: unknown) {
     note: data.note ?? '',
   };
   await s.save();
+
+  if (s.status === 'completed') await recordFocusContribution(userId, String(s._id), s.actualFocusSeconds, at);
 
   if (s.task) {
     await TaskModel.updateOne({ _id: s.task, user: userId }, { $inc: { actualFocusSeconds: s.actualFocusSeconds } });

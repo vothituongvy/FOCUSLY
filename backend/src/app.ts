@@ -31,6 +31,7 @@ import adminRoutes from './routes/admin.routes';
 import chatRoutes from './routes/chats.routes';
 import appInfoRoutes from './routes/appinfo.routes';
 import feedbackRoutes from './routes/feedback.routes';
+import playRoutes from './routes/play.routes';
 import { trackUsage } from './middleware/usage';
 import { aiEnabled } from './services/ai';
 import { pushEnabled } from './services/notifications';
@@ -130,6 +131,7 @@ export function createApp() {
   api.use('/chats', chatRoutes);
   api.use('/app', appInfoRoutes);
   api.use('/feedback', feedbackRoutes); // bản app mới nhất (không cần đăng nhập)
+  api.use('/play', playRoutes);
   app.use('/api', api);
 
   app.use(notFoundHandler);

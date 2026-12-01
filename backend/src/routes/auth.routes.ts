@@ -139,7 +139,8 @@ router.post(
         { resetPasswordTokenHash: sha256(token), resetPasswordExpires: new Date(Date.now() + 30 * 60 * 1000) },
       );
       const link = `${env.webUrl}/reset-password?token=${token}`;
-      await sendMail(user.email, 'FOCUSLY – Đặt lại mật khẩu', resetPasswordEmail(user.name, link));
+      // gửi lỗi (sai khoá Brevo, hết lượt…) thì ghi log, vẫn trả cùng một câu để không lộ email nào tồn tại
+      await sendMail(user.email, 'FOCUSLY – Đặt lại mật khẩu', resetPasswordEmail(user.name, link)).catch((e) => console.error('[mail] forgot-password', e));
     }
     res.json({ ok: true, message: 'Nếu email tồn tại, liên kết đặt lại mật khẩu đã được gửi.' });
   }),

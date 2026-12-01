@@ -34,6 +34,8 @@ export const env = {
     user: process.env.SMTP_USER ?? '',
     pass: process.env.SMTP_PASS ?? '',
     from: process.env.MAIL_FROM ?? 'FOCUSLY <no-reply@focusly.app>',
+    /** Brevo (brevo.com) – gửi email qua HTTPS API, dùng được trên Render free (Render chặn cổng SMTP 25/465/587) */
+    brevoApiKey: process.env.BREVO_API_KEY ?? '',
   },
   ai: {
     /** Anthropic Claude API – để trống thì các tính năng AI trả 503 */

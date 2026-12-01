@@ -55,6 +55,7 @@ export type AppStackParams = {
   Feedback: undefined;
   Games: undefined;
   Garden: undefined;
+  PlayTogether: { code?: string; roomId?: string; challengeId?: string; togetherCode?: string; gardenCode?: string } | undefined;
   AdminHome: undefined;
   AdminFeedback: undefined;
   AdminUsers: undefined;

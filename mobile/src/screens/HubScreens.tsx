@@ -55,6 +55,7 @@ export function CommunityScreen() {
         <HubTiles
           items={[
             { icon: 'users', label: tr('Bạn bè & xếp hạng'), note: requests ? tr('{0} lời mời mới', requests) : undefined, badge: requests, onPress: () => nav.navigate('Friends') },
+            { icon: 'zap', label: tr('Play Together'), onPress: () => nav.navigate('PlayTogether') },
             { icon: 'room', label: tr('Phòng học chung'), onPress: () => nav.navigate('Rooms') },
             { icon: 'school', label: tr('Lớp học'), onPress: () => nav.navigate('Classes') },
             { icon: 'library', label: tr('Thư viện cộng đồng'), onPress: () => nav.navigate('Library') },

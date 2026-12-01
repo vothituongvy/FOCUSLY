@@ -56,6 +56,10 @@ export default function GamesPage() {
           <h1>{tr('Trò chơi')}</h1>
           <p className="muted">{tr('Trò chơi ngắn cho giờ nghỉ: thư giãn, giải trí, chăm khu vườn tập trung, hoặc vừa chơi vừa ôn flashcard.')}</p>
         </div>
+        <Link href="/play" className="card row between" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <span><b>🎮 {tr('Play Together')}</b><span className="muted small" style={{ display: 'block' }}>{tr('Chơi multiplayer, tạo thử thách focus và cùng chăm sóc Shared Garden.')}</span></span>
+          <span className="btn sm">{tr('Mở')}</span>
+        </Link>
       </div>
 
       {!game ? (

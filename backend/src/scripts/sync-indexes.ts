@@ -14,6 +14,7 @@ import '../models/SyncMutation';
 import '../models/Learn';
 import '../models/Notification';
 import '../models/AI';
+import '../models/Play';
 
 async function main() {
   await connectDb();

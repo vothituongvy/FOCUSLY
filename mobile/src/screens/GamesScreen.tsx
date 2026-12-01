@@ -124,6 +124,7 @@ export function GamesScreen() {
   return (
     <Screen>
       <Muted>{tr('Trò chơi ngắn cho giờ nghỉ: thư giãn, giải trí, chăm khu vườn tập trung, hoặc vừa chơi vừa ôn flashcard.')}</Muted>
+      <Button title={`🎮 ${tr('Play Together')}`} variant="secondary" onPress={() => nav.navigate('PlayTogether')} />
       {(['relax', 'fun'] as const).map((grp) => (
         <View key={grp} style={{ gap: 8 }}>
           <H3>{grp === 'relax' ? `🌿 ${tr('Thư giãn nhanh')}` : `🎮 ${tr('Giải trí')}`}</H3>

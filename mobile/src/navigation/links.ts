@@ -15,6 +15,16 @@ export function openLink(nav: Nav, link?: string | null) {
   if (link.startsWith('/feedback')) return nav.navigate('Feedback');
   if (link.startsWith('/library')) return nav.navigate('Library');
   if (link.startsWith('/games')) return nav.navigate('Games');
+  if (link.startsWith('/play')) {
+    const q = (k: string) => new RegExp(`[?&]${k}=([^&]+)`).exec(link)?.[1];
+    return nav.navigate('PlayTogether', {
+      code: q('code'),
+      roomId: q('room'),
+      challengeId: q('challenge'),
+      togetherCode: q('together'),
+      gardenCode: q('garden'),
+    });
+  }
   if (link.startsWith('/garden')) return nav.navigate('Garden');
   const q = (k: string) => new RegExp(`[?&]${k}=([^&]+)`).exec(link)?.[1];
   const id = link.split('?')[0].split('/')[2];
