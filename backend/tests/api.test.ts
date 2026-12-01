@@ -104,6 +104,21 @@ describe('Learning + Focus Session', () => {
     expect(dash.body.studyTime.todaySeconds).toBeGreaterThanOrEqual(20 * 60);
   });
 
+  it('khu vườn giữ cây sau khi đăng nhập lại cùng tài khoản', async () => {
+    const plant = await request(app).post('/api/garden/plant').set(auth()).send({ i: 0, kind: 'tulip' });
+    expect(plant.status).toBe(200);
+    expect(plant.body.plots.some((plot: { i: number; kind: string }) => plot.i === 0 && plot.kind === 'tulip')).toBe(true);
+
+    const login = await request(app).post('/api/auth/login').send({ email: 't@x.com', password: 'Focusly123' });
+    expect(login.status).toBe(200);
+    token = login.body.accessToken;
+
+    const garden = await request(app).get('/api/garden').set(auth());
+    expect(garden.status).toBe(200);
+    expect(garden.headers['cache-control']).toBe('no-store');
+    expect(garden.body.plots.some((plot: { i: number; kind: string }) => plot.i === 0 && plot.kind === 'tulip')).toBe(true);
+  });
+
   it('phiên nghiêm ngặt khác Focus Shield thường (lưu cờ strict, trạng thái Shield)', async () => {
     // Focus Shield thường
     const a = await request(app).post('/api/sessions').set(auth()).send({ goal: 'shield', shieldEnabled: true, strict: false });

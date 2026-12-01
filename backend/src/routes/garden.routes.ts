@@ -117,6 +117,7 @@ async function view(userId: string) {
 router.get(
   '/',
   ah(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
     res.json(await view(uid(req)));
   }),
 );
