@@ -140,6 +140,8 @@ async function apply(): Promise<void> {
   }
 
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id), addRules });
+  const wasStrict = existing.some((r) => r.id === STRICT_RULE_ID);
+  if (eff.strict && !wasStrict) await sweepTabs();
   await chrome.action.setBadgeText({ text: eff.strict ? 'LOCK' : eff.active ? 'ON' : '' });
   await chrome.action.setBadgeBackgroundColor({ color: eff.strict ? '#b8402f' : '#16203a' });
 }
@@ -154,32 +156,74 @@ async function recordAttempt(host: string, kind: Attempt['kind']) {
 }
 
 /* ---------- KHOÁ TAB trong phiên nghiêm ngặt ---------- */
+const blockedUrl = (host: string, original?: string) =>
+  `${chrome.runtime.getURL('blocked.html')}?strict=1&d=${encodeURIComponent(host || 'tab')}${original && /^https?:/.test(original) ? `&u=${original}` : ''}`;
+/** Tab có được mở trong phiên nghiêm ngặt không (FOCUSLY, Trang được phép, trang chặn của extension) */
+function tabAllowed(tab: chrome.tabs.Tab, allowed: string[]) {
+  const url = tab.url || tab.pendingUrl || '';
+  if (url.startsWith(chrome.runtime.getURL(''))) return true;
+  if (!/^https?:/.test(url)) return false; // tab mới, chrome://… cũng không được dùng
+  const host = hostOf(url);
+  return Boolean(host) && isAllowed(host, allowed);
+}
+
 let pulling = false;
-chrome.tabs.onActivated.addListener(async ({ tabId }) => {
-  if (pulling) return;
+/** Người dùng vừa sang tab `tab` (đổi tab hoặc đổi cửa sổ Chrome): không được phép thì kéo về tab học */
+async function guardTab(tab: chrome.tabs.Tab | undefined) {
+  if (pulling || !tab?.id) return;
   const s = await load();
   const eff = effective(s);
-  if (!eff.strict || !s.focusTabId || tabId === s.focusTabId) return;
-  let tab: chrome.tabs.Tab;
+  if (!eff.strict || tab.id === s.focusTabId || tabAllowed(tab, eff.allowed)) return;
+  const url = tab.url || tab.pendingUrl || '';
+  const host = hostOf(url);
+  pulling = true;
   try {
-    tab = await chrome.tabs.get(tabId);
-  } catch {
-    return;
-  }
-  const host = hostOf(tab.url ?? tab.pendingUrl);
-  if (host && isAllowed(host, eff.allowed)) return; // tab tài liệu được phép
-  try {
-    pulling = true;
-    const focusTab = await chrome.tabs.update(s.focusTabId, { active: true });
-    if (focusTab?.windowId !== undefined) await chrome.windows.update(focusTab.windowId, { focused: true });
+    // Trang đã mở từ trước khi bắt đầu phiên: thay bằng trang chặn (luật chặn chỉ áp dụng cho lần tải mới)
+    if (/^https?:/.test(url)) await chrome.tabs.update(tab.id, { url: blockedUrl(host, url) }).catch(() => undefined);
+    let back: chrome.tabs.Tab | undefined;
+    if (s.focusTabId !== undefined) back = await chrome.tabs.update(s.focusTabId, { active: true }).catch(() => undefined);
+    if (!back) {
+      // chưa biết tab học (vd. phiên bắt đầu trên điện thoại): tìm tab FOCUSLY đang mở
+      const web = hostOf(s.webUrl || DEFAULT_WEB);
+      const all = await chrome.tabs.query({});
+      const found = all.find((t) => t.id !== tab.id && hostOf(t.url) === web);
+      if (found?.id !== undefined) {
+        back = await chrome.tabs.update(found.id, { active: true }).catch(() => undefined);
+        if (back) await save({ focusTabId: found.id });
+      }
+    }
+    if (back?.windowId !== undefined) await chrome.windows.update(back.windowId, { focused: true }).catch(() => undefined);
     await recordAttempt(host || 'tab mới', 'tab');
-  } catch {
-    // tab học đã bị đóng: bỏ khoá tab, vẫn giữ chặn website
-    await save({ focusTabId: undefined });
   } finally {
     setTimeout(() => (pulling = false), 300);
   }
+}
+
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  void chrome.tabs.get(tabId).then(guardTab, () => undefined);
 });
+// Chuyển sang cửa sổ Chrome khác (không làm đổi tab đang chọn nên onActivated không chạy)
+chrome.windows.onFocusChanged.addListener((windowId) => {
+  if (windowId === chrome.windows.WINDOW_ID_NONE) return; // sang ứng dụng khác: web tự xử lý
+  void chrome.tabs.query({ active: true, windowId }).then(([tab]) => guardTab(tab), () => undefined);
+});
+// Tab đang mở chuyển sang trang không được phép bằng điều hướng nội trang (SPA, không qua luật chặn)
+chrome.tabs.onUpdated.addListener((_id, info, tab) => {
+  if (info.url && tab.active) void guardTab(tab);
+});
+
+/** Vừa bật phiên nghiêm ngặt: các tab đang mở sẵn (vd. github, youtube) bị thay bằng trang chặn */
+async function sweepTabs() {
+  const s = await load();
+  const eff = effective(s);
+  if (!eff.strict) return;
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    if (!tab.id || tab.id === s.focusTabId || tabAllowed(tab, eff.allowed)) continue;
+    const url = tab.url || '';
+    if (/^https?:/.test(url)) await chrome.tabs.update(tab.id, { url: blockedUrl(hostOf(url), url) }).catch(() => undefined);
+  }
+}
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   const s = await load();

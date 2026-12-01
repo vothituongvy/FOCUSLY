@@ -54,6 +54,13 @@ chrome.runtime.sendMessage({ type: 'GET_STATE' }).then((s: { goal?: string; webU
   back.href = `${(s?.webUrl || 'https://focusly-nu-sage.vercel.app').replace(/\/$/, '')}/focus`;
   if (s && !s.active) {
     (document.getElementById('hint') as HTMLElement).textContent = 'Phiên học đã kết thúc – bạn có thể mở lại trang.';
+    // Trang bị thay bằng trang chặn lúc bắt đầu phiên: cho mở lại đúng địa chỉ cũ
+    if (original) {
+      const btn = document.getElementById('bypass') as HTMLButtonElement;
+      btn.hidden = false;
+      btn.textContent = 'Mở lại trang';
+      btn.onclick = () => location.replace(original);
+    }
   }
 });
 
