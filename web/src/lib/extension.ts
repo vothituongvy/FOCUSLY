@@ -81,3 +81,8 @@ export function connectExtension(apiUrl: string, token: string) {
 }
 
 export const hasExtensionConfig = () => EXTENSION_IDS.length > 0;
+
+/** Người dùng đang ở đâu khi rời tab FOCUSLY (extension trả lời). null = không có extension */
+export function extensionActiveContext() {
+  return sendToExtension<{ ok: boolean; chromeFocused: boolean; host: string; allowed: boolean; blocked: boolean }>({ type: 'ACTIVE_CONTEXT' });
+}

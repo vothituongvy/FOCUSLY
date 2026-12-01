@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { useLearning } from '@/lib/learning';
 import { useNow } from '@/lib/hooks';
 import { fmtClock, fmtDuration } from '@/lib/format';
-import { extensionAttempts, extensionShieldOff, isExtensionInstalled } from '@/lib/extension';
+import { extensionActiveContext, extensionAttempts, extensionShieldOff, isExtensionInstalled } from '@/lib/extension';
 import type { FocusSession, Segment } from '@/lib/types';
 import { DistractionModal } from '../DistractionModal';
 import { QuickReset } from '../QuickReset';
@@ -251,66 +251,100 @@ export function FocusRunning({
   //  - Nhắc nhở: thông báo nhắc quay lại + hỏi nguyên nhân khi quay lại (vẫn cho rời đi).
   //  - Nghiêm ngặt: rời FOCUSLY quá 2 giây là đồng hồ tự dừng (tính lùi về lúc rời đi),
   //    quay lại thì gặp màn chắn phải bấm "Học tiếp". Giờ nghỉ cũng không được rời FOCUSLY: bị ghi lại + nhắc.
+  // "Rời đi" = tab bị ẩn HOẶC cửa sổ mất focus (Alt+Tab khi cửa sổ vẫn hiện trên màn hình).
+  // Đang xem Trang được phép (hỏi extension) thì KHÔNG tính là rời đi.
   useEffect(() => {
     if (!session.shieldEnabled) return;
-    let pauseTimer: ReturnType<typeof setTimeout> | null = null;
-    const onVis = () => {
-      const st = sessionRef.current.status;
-      const onBreak = st === 'on_break';
-      if (document.visibilityState === 'hidden') {
-        // Nhắc nhở trong giờ nghỉ: được tự do rời đi
-        if (st === 'paused' || (onBreak && !strict)) return;
-        const left = Date.now();
-        leftAt.current = left;
-        if (strict && !onBreak) {
-          pauseTimer = setTimeout(() => {
-            void act('pause', new Date(left + offsetMs));
-          }, 2000);
-        }
-        reminderTimer.current = setTimeout(
-          () =>
-            onBreak
-              ? notify(tr('Phiên nghiêm ngặt'), tr('Giờ nghỉ chỉ dùng FOCUSLY – quay lại tab FOCUSLY nhé.'))
-              : notify(tr('Phiên học vẫn đang chờ bạn'), session.goal || tr('Quay lại FOCUSLY để học tiếp')),
-          strict ? 3000 : 5000,
-        );
-      } else if (leftAt.current) {
-        if (pauseTimer) clearTimeout(pauseTimer);
-        if (reminderTimer.current) clearTimeout(reminderTimer.current);
-        const left = leftAt.current;
-        leftAt.current = null;
-        const seconds = Math.round((Date.now() - left) / 1000);
-        if (strict && onBreak) {
-          if (seconds < 3) return;
-          setGuard({ kind: 'break_leave', seconds });
-          void post('/distractions', {
-            session: session.id,
-            reason: 'left_app',
-            note: tr('Rời FOCUSLY {0} trong giờ nghỉ của phiên nghiêm ngặt', fmtDuration(seconds)),
-            occurredAt: new Date(left + offsetMs).toISOString(),
-            source: 'auto',
-            device: 'web',
-          }).catch(() => undefined);
-          return;
-        }
-        if (seconds >= (strict ? 2 : 5)) {
-          if (strict) setGuard({ kind: 'leave', seconds });
-          else setLeaveBanner(seconds);
-          post<{ session: FocusSession }>(`/sessions/${session.id}/app-leave`, {
-            leftAt: new Date(left + offsetMs).toISOString(),
-            returnedAt: new Date(Date.now() + offsetMs).toISOString(),
-            device: 'web',
-          })
-            .then((r) => onChange(r.session))
-            .catch(() => undefined);
-        }
-      }
-    };
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      document.removeEventListener('visibilitychange', onVis);
-      if (pauseTimer) clearTimeout(pauseTimer);
+    let graceTimer: ReturnType<typeof setTimeout> | null = null;
+    let checkTimer: ReturnType<typeof setInterval> | null = null;
+    /** Đã thật sự rời (ra trang/ứng dụng không được phép) từ lúc nào – null = chưa */
+    let leftFor: number | null = null;
+    let paused = false;
+    const isAway = () => document.visibilityState === 'hidden' || !document.hasFocus();
+    const clearTimers = () => {
+      if (graceTimer) clearTimeout(graceTimer);
+      if (checkTimer) clearInterval(checkTimer);
       if (reminderTimer.current) clearTimeout(reminderTimer.current);
+      graceTimer = checkTimer = reminderTimer.current = null;
+    };
+    /** Đang ở Trang được phép (hoặc trang chặn của extension sắp kéo về) thì chưa tính */
+    const awayIsAllowed = async () => {
+      const ctx = await extensionActiveContext().catch(() => null);
+      return Boolean(ctx?.ok && ctx.chromeFocused && (ctx.allowed || ctx.blocked));
+    };
+    const evaluate = async () => {
+      if (!isAway() || leftFor !== null) return;
+      if (await awayIsAllowed()) return; // xem tài liệu được phép: không tính, kiểm tra lại sau
+      if (!isAway() || leftFor !== null) return;
+      const st = sessionRef.current.status;
+      const at = leftAt.current ?? Date.now();
+      leftFor = at;
+      if (strict && st === 'active' && !paused) {
+        paused = true;
+        void act('pause', new Date(at + offsetMs));
+      }
+      const onBreak = st === 'on_break';
+      reminderTimer.current = setTimeout(
+        () =>
+          onBreak
+            ? notify(tr('Phiên nghiêm ngặt'), tr('Giờ nghỉ chỉ dùng FOCUSLY – quay lại tab FOCUSLY nhé.'))
+            : notify(tr('Phiên học vẫn đang chờ bạn'), session.goal || tr('Quay lại FOCUSLY để học tiếp')),
+        strict ? 1000 : 3000,
+      );
+    };
+    const onAway = () => {
+      if (!isAway() || leftAt.current) return;
+      const st = sessionRef.current.status;
+      // Tạm dừng: tự do. Nhắc nhở trong giờ nghỉ: tự do. Nghiêm ngặt: cả giờ nghỉ cũng tính.
+      if (st === 'paused' || (st === 'on_break' && !strict)) return;
+      // focus nằm trong khung nhúng (bản dịch, video tài liệu…) không phải là rời đi
+      if (document.visibilityState === 'visible' && document.activeElement?.tagName === 'IFRAME') return;
+      leftAt.current = Date.now();
+      leftFor = null;
+      paused = false;
+      graceTimer = setTimeout(() => void evaluate(), strict ? 2000 : 5000);
+      checkTimer = setInterval(() => void evaluate(), 3000); // từ Trang được phép chuyển sang chỗ khác
+    };
+    const onBack = () => {
+      if (isAway() || !leftAt.current) return;
+      const realLeft = leftFor;
+      leftAt.current = null;
+      leftFor = null;
+      clearTimers();
+      if (realLeft === null) return; // chỉ xem Trang được phép / rời rất ngắn: không tính
+      const seconds = Math.round((Date.now() - realLeft) / 1000);
+      const st = sessionRef.current.status;
+      if (strict && st === 'on_break') {
+        setGuard({ kind: 'break_leave', seconds });
+        void post('/distractions', {
+          session: session.id,
+          reason: 'left_app',
+          note: tr('Rời FOCUSLY {0} trong giờ nghỉ của phiên nghiêm ngặt', fmtDuration(seconds)),
+          occurredAt: new Date(realLeft + offsetMs).toISOString(),
+          source: 'auto',
+          device: 'web',
+        }).catch(() => undefined);
+        return;
+      }
+      if (strict) setGuard({ kind: 'leave', seconds });
+      else setLeaveBanner(seconds);
+      post<{ session: FocusSession }>(`/sessions/${session.id}/app-leave`, {
+        leftAt: new Date(realLeft + offsetMs).toISOString(),
+        returnedAt: new Date(Date.now() + offsetMs).toISOString(),
+        device: 'web',
+      })
+        .then((r) => onChange(r.session))
+        .catch(() => undefined);
+    };
+    const onChangeVis = () => (isAway() ? onAway() : onBack());
+    document.addEventListener('visibilitychange', onChangeVis);
+    window.addEventListener('blur', onChangeVis);
+    window.addEventListener('focus', onChangeVis);
+    return () => {
+      document.removeEventListener('visibilitychange', onChangeVis);
+      window.removeEventListener('blur', onChangeVis);
+      window.removeEventListener('focus', onChangeVis);
+      clearTimers();
     };
   }, [session.id, session.shieldEnabled, session.goal, offsetMs, onChange, strict, act]);
 
@@ -336,8 +370,14 @@ export function FocusRunning({
         selfFsToggle.current = false;
         return;
       }
-      if (sessionRef.current.status !== 'active') return; // giờ nghỉ / tạm dừng: tự do
-      if (document.visibilityState === 'hidden') return; // chuyển tab/ứng dụng: đã có xử lý rời đi
+      // chờ một chút: đổi tab cũng làm thoát toàn màn hình – trường hợp đó đã có xử lý "rời đi"
+      setTimeout(() => {
+        if (document.fullscreenElement || sessionRef.current.status !== 'active') return; // giờ nghỉ / tạm dừng: tự do
+        if (document.visibilityState === 'hidden' || !document.hasFocus()) return;
+        onFsExit();
+      }, 400);
+    };
+    const onFsExit = () => {
       if (strict) {
         setGuard((g) => g ?? { kind: 'fullscreen' });
         void post('/distractions', {

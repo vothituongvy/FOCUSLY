@@ -289,6 +289,7 @@ type Msg =
   | { type: 'POLL' }
   | { type: 'GO_FOCUS' }
   | { type: 'BYPASS'; host: string }
+  | { type: 'ACTIVE_CONTEXT' }
   | { type: 'SHIELD_BREAK'; onBreak: boolean };
 
 async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<unknown> {
@@ -328,6 +329,17 @@ async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<
       if (!msg.onBreak) await save({ bypass: {} }); // hết nghỉ: các trang mở tạm trong giờ nghỉ bị chặn lại
       await apply();
       return { ok: true };
+    }
+    case 'ACTIVE_CONTEXT': {
+      // Web hỏi: người dùng đang ở đâu khi rời tab FOCUSLY? (để không tính là rời phiên khi đang xem Trang được phép)
+      const s = await load();
+      const eff = effective(s);
+      const win = await chrome.windows.getLastFocused({ populate: true }).catch(() => undefined);
+      const tab = win?.tabs?.find((t) => t.active);
+      const url = tab?.url || tab?.pendingUrl || '';
+      const host = hostOf(url);
+      const inAllowList = Boolean(host) && /^https?:/.test(url) && isAllowed(host, eff.allowed);
+      return { ok: true, chromeFocused: Boolean(win?.focused), host, allowed: inAllowList, blocked: url.startsWith(chrome.runtime.getURL('')) };
     }
     case 'BYPASS': {
       // Trang nhắc: "Vẫn vào" (đang học, ghi phân tâm) / "Vào trong giờ nghỉ"
