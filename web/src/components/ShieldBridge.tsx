@@ -15,7 +15,7 @@ export function ShieldBridge() {
     if (!hasExtensionConfig()) return;
     try {
       const state = await get<ShieldState>('/shield/state');
-      if (state.active) await extensionShieldOn(state.blockList, state.session?.goal ?? '', state.session?.id ?? '', { strict: state.strict, allowList: state.allowList });
+      if (state.active) await extensionShieldOn(state.blockList, state.session?.goal ?? '', state.session?.id ?? '', { strict: state.strict, allowList: state.allowList, onBreak: state.onBreak });
       else await extensionShieldOff();
     } catch {
       /* offline */

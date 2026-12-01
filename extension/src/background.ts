@@ -2,7 +2,8 @@
  * FOCUSLY Focus Shield – service worker (Manifest V3)
  *
  * Hai mức bảo vệ:
- *  - Thường: chặn các website trong Block List.
+ *  - Thường (nhắc nhở): mở trang trong Block List sẽ hiện trang nhắc; vẫn vào được nếu bấm
+ *    "Vẫn vào" (ghi vào Nhật ký phân tâm). Giờ nghỉ: bấm "Vào trong giờ nghỉ" (không tính phân tâm).
  *  - NGHIÊM NGẶT: chặn MỌI website trừ FOCUSLY và Allow List, đồng thời KHOÁ TAB:
  *    chuyển sang tab khác sẽ bị kéo về tab học. Mỗi lần cố thoát được ghi lại
  *    để FOCUSLY đưa vào Nhật ký phân tâm.
@@ -21,12 +22,14 @@ interface SourceState {
   allowList: string[];
   goal: string;
   sessionId: string;
+  /** Phiên đang trong giờ nghỉ */
+  onBreak?: boolean;
   at: number;
 }
 
 interface Attempt {
   host: string;
-  kind: 'site' | 'tab';
+  kind: 'site' | 'tab' | 'bypass';
   at: number;
 }
 
@@ -41,6 +44,8 @@ interface Stored {
   attempts?: Attempt[];
   lastError?: string;
   lastPollAt?: number;
+  /** Trang Block List được mở tạm (bấm "Vẫn vào"): host -> hết hạn lúc */
+  bypass?: Record<string, number>;
 }
 
 const DEFAULT_BLOCK = ['facebook.com', 'youtube.com', 'tiktok.com', 'instagram.com'];
@@ -50,6 +55,10 @@ const ALWAYS_ALLOWED = ['localhost', '127.0.0.1', 'accounts.google.com'];
 const POLL_ALARM = 'focusly-poll';
 const MANUAL_ALARM = 'focusly-manual-end';
 const STRICT_RULE_ID = 9000;
+const BYPASS_ALARM = 'focusly-bypass-end';
+/** Bấm "Vẫn vào" khi đang học: mở được trang đó trong 5 phút; giờ nghỉ: 15 phút */
+const BYPASS_FOCUS_MIN = 5;
+const BYPASS_BREAK_MIN = 15;
 
 const load = () => chrome.storage.local.get(null) as Promise<Stored>;
 const save = (patch: Partial<Stored>) => chrome.storage.local.set(patch);
@@ -73,12 +82,14 @@ function effective(s: Stored) {
   const webHost = hostOf(s.webUrl);
   return {
     active: Boolean(latest?.active) || manualOn,
+    sessionActive: Boolean(latest?.active),
     strict,
     manualOn,
     manualUntil: s.manual?.until ?? 0,
     domains: [...domains],
     allowed: [...new Set([...(latest?.allowList ?? []), ...ALWAYS_ALLOWED, ...(webHost ? [webHost] : []), ...(s.apiUrl ? [hostOf(s.apiUrl)] : [])])].filter(Boolean),
     goal: latest?.active ? latest.goal : manualOn ? 'Chặn thủ công' : '',
+    onBreak: Boolean(latest?.active && latest.onBreak),
     sessionId: latest?.sessionId ?? '',
   };
 }
@@ -108,17 +119,24 @@ async function apply(): Promise<void> {
       },
     });
   } else if (eff.active) {
-    eff.domains.forEach((domain, i) =>
-      addRules.push({
-        id: i + 1,
-        priority: 1,
-        action: {
-          type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
-          redirect: { extensionPath: `/blocked.html?d=${encodeURIComponent(domain)}` },
-        },
-        condition: { requestDomains: [domain], resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME] },
-      }),
-    );
+    // Nhắc nhở: chuyển sang trang nhắc (có nút "Vẫn vào"); trang vừa được mở tạm thì bỏ qua
+    const now = Date.now();
+    const bypass = s.bypass ?? {};
+    const flags = `${eff.sessionActive ? '&soft=1' : ''}${eff.onBreak ? '&break=1' : ''}`; // chặn thủ công từ popup: chặn cứng
+    eff.domains
+      .filter((domain) => !((bypass[domain] ?? 0) > now))
+      .forEach((domain, i) =>
+        addRules.push({
+          id: i + 1,
+          priority: 1,
+          action: {
+            type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
+            // u= để cuối: giữ nguyên địa chỉ gốc để "Vẫn vào" mở lại đúng trang
+            redirect: { regexSubstitution: `${chrome.runtime.getURL('blocked.html')}?d=${encodeURIComponent(domain)}${flags}&u=\\0` },
+          },
+          condition: { regexFilter: '^https?://.*', requestDomains: [domain], resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME] },
+        }),
+      );
   }
 
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id), addRules });
@@ -187,6 +205,7 @@ async function poll(): Promise<void> {
         allowList: data.allowList ?? [],
         goal: data.session?.goal ?? (data.reason === 'schedule' ? 'Khung giờ tập trung' : ''),
         sessionId: data.session?.id ?? '',
+        onBreak: data.session?.status === 'on_break',
         at: Date.now(),
       },
       lastError: '',
@@ -209,12 +228,13 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === POLL_ALARM) void poll();
   if (alarm.name === MANUAL_ALARM) void apply();
+  if (alarm.name === BYPASS_ALARM) void apply();
 });
 
 type Msg =
   | { type: 'PING' }
   | { type: 'CONNECT'; apiUrl: string; token: string }
-  | { type: 'SHIELD_ON'; blockList: string[]; allowList?: string[]; strict?: boolean; goal?: string; sessionId?: string }
+  | { type: 'SHIELD_ON'; blockList: string[]; allowList?: string[]; strict?: boolean; goal?: string; sessionId?: string; onBreak?: boolean }
   | { type: 'SHIELD_OFF' }
   | { type: 'GET_STATE' }
   | { type: 'GET_ATTEMPTS' }
@@ -223,7 +243,9 @@ type Msg =
   | { type: 'MANUAL_STOP' }
   | { type: 'DISCONNECT' }
   | { type: 'POLL' }
-  | { type: 'GO_FOCUS' };
+  | { type: 'GO_FOCUS' }
+  | { type: 'BYPASS'; host: string }
+  | { type: 'SHIELD_BREAK'; onBreak: boolean };
 
 async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<unknown> {
   const senderOrigin = sender?.origin;
@@ -234,7 +256,10 @@ async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<
       await save({ apiUrl: msg.apiUrl, token: msg.token, webUrl: senderOrigin, lastError: '' });
       await poll();
       return { ok: true };
-    case 'SHIELD_ON':
+    case 'SHIELD_ON': {
+      const prev = await load();
+      // hết giờ nghỉ: các trang mở tạm trong giờ nghỉ bị chặn lại ngay
+      if (prev.web?.onBreak && !msg.onBreak) await save({ bypass: {} });
       await save({
         web: {
           active: true,
@@ -243,6 +268,7 @@ async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<
           allowList: msg.allowList ?? [],
           goal: msg.goal ?? '',
           sessionId: msg.sessionId ?? '',
+          onBreak: Boolean(msg.onBreak),
           at: Date.now(),
         },
         ...(senderOrigin ? { webUrl: senderOrigin } : {}),
@@ -250,9 +276,33 @@ async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<
       });
       await apply();
       return { ok: true, strict: Boolean(msg.strict) };
+    }
+    case 'SHIELD_BREAK': {
+      // Web báo vào / hết giờ nghỉ (tức thì, không chờ poll)
+      const s = await load();
+      if (s.web?.active) await save({ web: { ...s.web, onBreak: Boolean(msg.onBreak), at: Date.now() } });
+      if (!msg.onBreak) await save({ bypass: {} }); // hết nghỉ: các trang mở tạm trong giờ nghỉ bị chặn lại
+      await apply();
+      return { ok: true };
+    }
+    case 'BYPASS': {
+      // Trang nhắc: "Vẫn vào" (đang học, ghi phân tâm) / "Vào trong giờ nghỉ"
+      const s = await load();
+      const eff = effective(s);
+      if (eff.strict) return { ok: false, error: 'strict' }; // nghiêm ngặt: không có nút này
+      const host = String(msg.host || '').toLowerCase();
+      if (!host) return { ok: false };
+      const minutes = eff.onBreak ? BYPASS_BREAK_MIN : BYPASS_FOCUS_MIN;
+      const until = Date.now() + minutes * 60_000;
+      await save({ bypass: { ...(s.bypass ?? {}), [host]: until } });
+      if (!eff.onBreak) await recordAttempt(host, 'bypass');
+      await chrome.alarms.create(BYPASS_ALARM, { when: until + 500 });
+      await apply();
+      return { ok: true, minutes };
+    }
     case 'SHIELD_OFF':
       await save({ web: { active: false, strict: false, blockList: [], allowList: [], goal: '', sessionId: '', at: Date.now() } });
-      await chrome.storage.local.remove('focusTabId');
+      await chrome.storage.local.remove(['focusTabId', 'bypass']);
       await apply();
       return { ok: true };
     case 'GO_FOCUS': {
@@ -291,7 +341,8 @@ async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<
     }
     case 'RECORD_ATTEMPT': {
       const s = await load();
-      if (effective(s).active) await recordAttempt(msg.host, 'site');
+      const eff = effective(s);
+      if (eff.active && !eff.onBreak) await recordAttempt(msg.host, 'site');
       return { ok: true };
     }
     case 'MANUAL_START': {

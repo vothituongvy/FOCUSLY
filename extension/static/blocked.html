@@ -9,11 +9,15 @@
     <main>
       <img src="icons/icon128.png" width="72" height="72" alt="" />
       <h1 id="title">Đang trong phiên tập trung</h1>
-      <p><b id="domain"></b> đang bị chặn. <span id="reason"></span></p>
+      <p><b id="domain"></b> <span id="state">đang bị chặn.</span> <span id="reason"></span></p>
       <p id="goal" class="goal"></p>
       <div class="breathe-circle"><span id="breathe">Hít vào…</span></div>
       <p id="hint" class="muted">Lần mở này đã được ghi vào Nhật ký phân tâm. Hít thở vài nhịp rồi quay lại.</p>
-      <a id="back" class="btn">Quay lại phiên học</a>
+      <div class="actions">
+        <a id="back" class="btn">Quay lại phiên học</a>
+        <button id="bypass" class="btn ghost" hidden>Vẫn vào trang này</button>
+      </div>
+      <p id="bypassNote" class="muted small" hidden></p>
     </main>
     <script type="module" src="blocked.js"></script>
   </body>

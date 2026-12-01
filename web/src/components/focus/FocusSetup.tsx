@@ -17,14 +17,16 @@ type Mode = 'pomodoro' | 'custom' | 'free';
 type Level = 'off' | 'shield' | 'strict';
 const LEVELS: { id: Level; name: string; line: string; icon: IconName }[] = [
   { id: 'off', name: tr('Không chặn'), line: tr('Học bình thường, không giới hạn gì.'), icon: 'play' },
-  { id: 'shield', name: 'Focus Shield', line: tr('Chặn trang gây xao nhãng, nhắc khi bạn rời đi.'), icon: 'shield' },
+  { id: 'shield', name: 'Focus Shield', line: tr('Nhắc khi mở trang gây xao nhãng hoặc rời đi – vẫn cho bạn quyết định.'), icon: 'shield' },
   { id: 'strict', name: tr('Nghiêm ngặt'), line: tr('Chỉ mở được FOCUSLY và trang bạn cho phép.'), icon: 'lock' },
 ];
 const RULES: { text: string; levels: Level[] }[] = [
-  { text: tr('Chặn các trang trong danh sách chặn (mạng xã hội, video…)'), levels: ['shield', 'strict'] },
-  { text: tr('Nhắc bạn quay lại khi rời khỏi trang học'), levels: ['shield', 'strict'] },
-  { text: tr('Chỉ mở được trang cho phép, chuyển tab sẽ bị kéo về'), levels: ['strict'] },
-  { text: tr('Đồng hồ dừng khi bạn rời đi, chỉ tính lúc bạn thật sự học'), levels: ['strict'] },
+  { text: tr('Mở trang trong Block List sẽ hiện trang nhắc – vẫn vào được nhưng bị ghi lại'), levels: ['shield'] },
+  { text: tr('Chuyển mục trong FOCUSLY, tab hay ứng dụng khác vẫn được, có nhắc quay lại'), levels: ['shield'] },
+  { text: tr('Giờ nghỉ: xác nhận là vào được mục khác và trang trong Block List'), levels: ['shield'] },
+  { text: tr('Chỉ mở được FOCUSLY và Trang được phép, chuyển tab sẽ bị kéo về'), levels: ['strict'] },
+  { text: tr('Rời FOCUSLY hay thoát toàn màn hình: đồng hồ dừng, quay lại phải bấm Học tiếp'), levels: ['strict'] },
+  { text: tr('Giờ nghỉ: chỉ xem được các mục khác trong FOCUSLY (cần xác nhận)'), levels: ['strict'] },
   { text: tr('Muốn dừng sớm phải giữ nút 3 giây'), levels: ['strict'] },
 ];
 

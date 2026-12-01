@@ -62,13 +62,13 @@ export async function isExtensionInstalled(): Promise<boolean> {
   return Boolean(r?.ok);
 }
 
-export function extensionShieldOn(blockList: string[], goal: string, sessionId: string, opts: { strict?: boolean; allowList?: string[] } = {}) {
-  return sendToExtension({ type: 'SHIELD_ON', blockList, goal, sessionId, strict: Boolean(opts.strict), allowList: opts.allowList ?? [] });
+export function extensionShieldOn(blockList: string[], goal: string, sessionId: string, opts: { strict?: boolean; allowList?: string[]; onBreak?: boolean } = {}) {
+  return sendToExtension({ type: 'SHIELD_ON', blockList, goal, sessionId, strict: Boolean(opts.strict), allowList: opts.allowList ?? [], onBreak: Boolean(opts.onBreak) });
 }
 
 /** Các lần cố mở trang bị chặn / chuyển tab mà extension ghi nhận (lấy xong extension sẽ xoá) */
-export async function extensionAttempts(): Promise<{ host: string; kind: 'site' | 'tab'; at: number }[]> {
-  const r = await sendToExtension<{ ok: boolean; attempts: { host: string; kind: 'site' | 'tab'; at: number }[] }>({ type: 'GET_ATTEMPTS' });
+export async function extensionAttempts(): Promise<{ host: string; kind: 'site' | 'tab' | 'bypass'; at: number }[]> {
+  const r = await sendToExtension<{ ok: boolean; attempts: { host: string; kind: 'site' | 'tab' | 'bypass'; at: number }[] }>({ type: 'GET_ATTEMPTS' });
   return r?.attempts ?? [];
 }
 

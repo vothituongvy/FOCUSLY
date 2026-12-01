@@ -75,6 +75,14 @@ export function FocusRunning({
   const [escapes, setEscapes] = useState(0);
   const [showTranslate, setShowTranslate] = useState(false);
   const [extOk, setExtOk] = useState<boolean | null>(null);
+  /** Phiên nghiêm ngặt: màn chắn khi quay lại sau khi rời FOCUSLY / thoát toàn màn hình */
+  const [guard, setGuard] = useState<null | { kind: 'leave' | 'fullscreen' | 'break_leave'; seconds?: number }>(null);
+  /** Focus Shield thường: vừa thoát toàn màn hình */
+  const [fsNotice, setFsNotice] = useState(false);
+  const selfFsToggle = useRef(false);
+  const wasFullscreen = useRef(false);
+  /** Phiên này đã học ở chế độ toàn màn hình (để "Học tiếp" đưa về lại toàn màn hình) */
+  const usedFullscreen = useRef(false);
   const strict = Boolean(session.strict);
   const [breakOver, setBreakOver] = useState(false);
   const [recover, setRecover] = useState<{ distractionId?: string; trigger: 'manual' | 'distraction' | 'app_leave' } | null>(null);
@@ -238,30 +246,56 @@ export function FocusRunning({
     return () => clearInterval(id);
   }, [session.id, session.updatedAt, onChange]);
 
-  // Focus Shield: phát hiện rời tab.
-  // Phiên nghiêm ngặt = ĐỒNG HỒ TRUNG THỰC: rời FOCUSLY quá 2 giây là tự dừng, tính lùi về lúc rời đi.
+  // Focus Shield: phát hiện rời tab / chuyển sang ứng dụng khác.
+  // Trình duyệt không cấm được việc chuyển ứng dụng – chỉ phát hiện được:
+  //  - Nhắc nhở: thông báo nhắc quay lại + hỏi nguyên nhân khi quay lại (vẫn cho rời đi).
+  //  - Nghiêm ngặt: rời FOCUSLY quá 2 giây là đồng hồ tự dừng (tính lùi về lúc rời đi),
+  //    quay lại thì gặp màn chắn phải bấm "Học tiếp". Giờ nghỉ cũng không được rời FOCUSLY: bị ghi lại + nhắc.
   useEffect(() => {
     if (!session.shieldEnabled) return;
     let pauseTimer: ReturnType<typeof setTimeout> | null = null;
     const onVis = () => {
+      const st = sessionRef.current.status;
+      const onBreak = st === 'on_break';
       if (document.visibilityState === 'hidden') {
-        if (session.status !== 'active') return;
+        // Nhắc nhở trong giờ nghỉ: được tự do rời đi
+        if (st === 'paused' || (onBreak && !strict)) return;
         const left = Date.now();
         leftAt.current = left;
-        if (strict) {
+        if (strict && !onBreak) {
           pauseTimer = setTimeout(() => {
             void act('pause', new Date(left + offsetMs));
           }, 2000);
         }
-        reminderTimer.current = setTimeout(() => notify(tr('Phiên học vẫn đang chờ bạn'), session.goal || tr('Quay lại FOCUSLY để học tiếp')), strict ? 15_000 : 10_000);
+        reminderTimer.current = setTimeout(
+          () =>
+            onBreak
+              ? notify(tr('Phiên nghiêm ngặt'), tr('Giờ nghỉ chỉ dùng FOCUSLY – quay lại tab FOCUSLY nhé.'))
+              : notify(tr('Phiên học vẫn đang chờ bạn'), session.goal || tr('Quay lại FOCUSLY để học tiếp')),
+          strict ? 3000 : 5000,
+        );
       } else if (leftAt.current) {
         if (pauseTimer) clearTimeout(pauseTimer);
         if (reminderTimer.current) clearTimeout(reminderTimer.current);
         const left = leftAt.current;
         leftAt.current = null;
         const seconds = Math.round((Date.now() - left) / 1000);
-        if (seconds >= (strict ? 2 : 10)) {
-          setLeaveBanner(seconds);
+        if (strict && onBreak) {
+          if (seconds < 3) return;
+          setGuard({ kind: 'break_leave', seconds });
+          void post('/distractions', {
+            session: session.id,
+            reason: 'left_app',
+            note: tr('Rời FOCUSLY {0} trong giờ nghỉ của phiên nghiêm ngặt', fmtDuration(seconds)),
+            occurredAt: new Date(left + offsetMs).toISOString(),
+            source: 'auto',
+            device: 'web',
+          }).catch(() => undefined);
+          return;
+        }
+        if (seconds >= (strict ? 2 : 5)) {
+          if (strict) setGuard({ kind: 'leave', seconds });
+          else setLeaveBanner(seconds);
           post<{ session: FocusSession }>(`/sessions/${session.id}/app-leave`, {
             leftAt: new Date(left + offsetMs).toISOString(),
             returnedAt: new Date(Date.now() + offsetMs).toISOString(),
@@ -278,11 +312,53 @@ export function FocusRunning({
       if (pauseTimer) clearTimeout(pauseTimer);
       if (reminderTimer.current) clearTimeout(reminderTimer.current);
     };
-  }, [session.id, session.shieldEnabled, session.status, session.goal, offsetMs, onChange, strict, act]);
+  }, [session.id, session.shieldEnabled, session.goal, offsetMs, onChange, strict, act]);
+
+  // Thoát toàn màn hình khi đang học (Esc, F11…):
+  //  - Nhắc nhở: hiện thanh nhắc, có nút vào lại.
+  //  - Nghiêm ngặt: màn chắn, phải bấm "Vào lại toàn màn hình" mới học tiếp; ghi vào Nhật ký phân tâm.
+  useEffect(() => {
+    if (!session.shieldEnabled) return;
+    wasFullscreen.current = Boolean(document.fullscreenElement);
+    if (wasFullscreen.current) usedFullscreen.current = true;
+    const onFs = () => {
+      const full = Boolean(document.fullscreenElement);
+      if (full) usedFullscreen.current = true;
+      const was = wasFullscreen.current;
+      wasFullscreen.current = full;
+      if (full) {
+        setFsNotice(false);
+        setGuard((g) => (g?.kind === 'fullscreen' ? null : g));
+        return;
+      }
+      if (!was || selfFsToggle.current) {
+        if (selfFsToggle.current) usedFullscreen.current = false; // tự bấm thoát: không ép vào lại
+        selfFsToggle.current = false;
+        return;
+      }
+      if (sessionRef.current.status !== 'active') return; // giờ nghỉ / tạm dừng: tự do
+      if (document.visibilityState === 'hidden') return; // chuyển tab/ứng dụng: đã có xử lý rời đi
+      if (strict) {
+        setGuard((g) => g ?? { kind: 'fullscreen' });
+        void post('/distractions', {
+          session: session.id,
+          reason: 'left_app',
+          note: tr('Thoát toàn màn hình trong phiên nghiêm ngặt'),
+          occurredAt: new Date(Date.now() + offsetMs).toISOString(),
+          source: 'auto',
+          device: 'web',
+        }).catch(() => undefined);
+      } else setFsNotice(true);
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, [session.id, session.shieldEnabled, strict, offsetMs]);
+
+  const enterFullscreen = () => document.documentElement.requestFullscreen?.().catch(() => undefined);
 
   // Phiên nghiêm ngặt: lấy các lần cố mở trang bị chặn / chuyển tab từ extension, ghi vào Nhật ký phân tâm
   useEffect(() => {
-    if (!strict) return;
+    if (!session.shieldEnabled) return;
     void isExtensionInstalled().then(setExtOk);
     const sync = async () => {
       const list = await extensionAttempts();
@@ -291,7 +367,7 @@ export function FocusRunning({
         await post('/distractions', {
           session: session.id,
           reason: 'blocked_site',
-          note: a.kind === 'tab' ? tr('Chuyển sang tab {0}', a.host) : tr('Cố mở {0}', a.host),
+          note: a.kind === 'tab' ? tr('Chuyển sang tab {0}', a.host) : a.kind === 'bypass' ? tr('Vẫn vào {0} (trang gây phân tâm)', a.host) : tr('Cố mở {0}', a.host),
           occurredAt: new Date(a.at).toISOString(),
           source: 'auto',
           device: 'web',
@@ -303,7 +379,7 @@ export function FocusRunning({
       clearInterval(id);
       void sync();
     };
-  }, [strict, session.id]);
+  }, [session.shieldEnabled, session.id]);
 
   const R = 136;
   const C = 2 * Math.PI * R;
@@ -351,6 +427,23 @@ export function FocusRunning({
             {tr('Ghi nguyên nhân')}
           </button>
           <button className="btn sm ghost" onClick={() => setLeaveBanner(null)}>
+            {tr('Bỏ qua')}
+          </button>
+        </div>
+      )}
+      {fsNotice && session.status === 'active' && (
+        <div className="banner warn">
+          {tr('Bạn vừa thoát toàn màn hình. Học trong chế độ toàn màn hình giúp ít bị phân tâm hơn.')}
+          <button
+            className="btn sm"
+            onClick={() => {
+              setFsNotice(false);
+              void enterFullscreen();
+            }}
+          >
+            {tr('Vào lại toàn màn hình')}
+          </button>
+          <button className="btn sm ghost" onClick={() => setFsNotice(false)}>
             {tr('Bỏ qua')}
           </button>
         </div>
@@ -484,7 +577,10 @@ export function FocusRunning({
           <button
             className="btn ghost sm"
             style={{ position: 'absolute', top: 16, right: 16 }}
-            onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined)}
+            onClick={() => {
+              if (document.fullscreenElement) selfFsToggle.current = true;
+              void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined);
+            }}
           >
             <Icon name="maximize" size={16} />{' '}{tr('Toàn màn hình')}
           </button>
@@ -493,6 +589,51 @@ export function FocusRunning({
         <div className="card">{content}</div>
       )}
 
+      {guard && (
+        <div className="strict-guard" role="alertdialog" aria-modal aria-labelledby="strict-guard-title">
+          <div className="strict-guard-card">
+            <div className="strict-guard-icon" aria-hidden>
+              {guard.kind === 'break_leave' ? '☕' : '🔒'}
+            </div>
+            <h2 id="strict-guard-title">
+              {guard.kind === 'fullscreen' ? tr('Bạn đã thoát toàn màn hình') : guard.kind === 'break_leave' ? tr('Giờ nghỉ vẫn ở trong FOCUSLY nhé') : tr('Bạn đã rời phiên nghiêm ngặt')}
+            </h2>
+            <p className="muted">
+              {guard.kind === 'fullscreen'
+                ? tr('Phiên nghiêm ngặt học ở chế độ toàn màn hình. Lần thoát này đã được ghi vào Nhật ký phân tâm.')
+                : guard.kind === 'break_leave'
+                  ? tr('Bạn đã rời FOCUSLY {0}. Trong phiên nghiêm ngặt, giờ nghỉ chỉ được xem các mục khác trong FOCUSLY – lần này đã được ghi lại.', fmtDuration(guard.seconds ?? 0))
+                  : tr('Bạn đã rời FOCUSLY {0}. Đồng hồ đã dừng từ lúc bạn rời đi và lần rời đi đã được ghi lại.', fmtDuration(guard.seconds ?? 0))}
+            </p>
+            <p className="session-goal" style={{ margin: 0 }}>{session.goal}</p>
+            <div className="row" style={{ gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button
+                className="btn marker"
+                disabled={busy}
+                onClick={() => {
+                  const g = guard;
+                  setGuard(null);
+                  if ((g.kind === 'fullscreen' || usedFullscreen.current) && !document.fullscreenElement) void enterFullscreen();
+                  if (g.kind === 'leave' && sessionRef.current.status === 'paused') void act('resume');
+                }}
+              >
+                {guard.kind === 'fullscreen' ? tr('Vào lại toàn màn hình') : guard.kind === 'break_leave' ? tr('Đã hiểu') : tr('Học tiếp')}
+              </button>
+              {guard.kind === 'leave' && (
+                <button
+                  className="btn ghost"
+                  onClick={() => {
+                    setGuard(null);
+                    setShowDistraction(true);
+                  }}
+                >
+                  {tr('Ghi nguyên nhân')}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       {showDistraction && (
         <DistractionModal
           open
@@ -528,6 +669,7 @@ export function FocusRunning({
           onEnded={(s) => {
             setEndAt(null);
             void extensionShieldOff();
+            selfFsToggle.current = true;
             if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
             onEnded(s);
           }}

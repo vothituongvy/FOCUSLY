@@ -196,6 +196,7 @@ export interface ShieldState {
   blockList: string[];
   allowList: string[];
   strict: boolean;
+  onBreak?: boolean;
   hideDistractions: boolean;
   session: { id: string; status: SessionStatus; goal: string; device: string; shieldEnabled: boolean; startedAt: string } | null;
 }

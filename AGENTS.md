@@ -202,7 +202,7 @@ npm run build
 ## 7. Những điều nên biết thêm
 
 - Nhiệm vụ lặp lại (hằng ngày/tuần/tháng): bộ nhắc tự dời `remindAt` sang lần kế tiếp (`services/scheduler.ts` + `nextReminder` trong `services/entities.ts`).
-- Focus Shield: Thường = cho chuyển tab/app nhưng hỏi lại + nhắc; Nghiêm ngặt = khoá khi học (ghim app Android / extension khoá tab), giờ nghỉ chỉ xem mục khác **trong** FOCUSLY.
+- Focus Shield (web): Thường = Block List hiện trang nhắc có nút "Vẫn vào" (5 phút, ghi phân tâm; giờ nghỉ "Vào trong giờ nghỉ" 15 phút, không ghi), chuyển mục/tab/app vẫn được nhưng có nhắc; Nghiêm ngặt = chỉ FOCUSLY + Trang được phép, extension kéo tab về, rời FOCUSLY hoặc thoát toàn màn hình → đồng hồ dừng + màn chắn "Học tiếp"; giờ nghỉ chỉ xem mục khác **trong** FOCUSLY (có xác nhận). Web không thể cấm chuyển sang ứng dụng khác trên máy tính, chỉ phát hiện + ghi lại (Android thì ghim app được).
 - Thông báo Android: kênh `focusly-default` và `focusly-chat`; bong bóng chat ngoài app cần quyền "Hiển thị trên ứng dụng khác".
 - Trên máy Xiaomi: thông báo có thể bị chặn nếu chưa bật Tự khởi chạy / bỏ giới hạn pin cho FOCUSLY.
 - Thư mục `_to_delete/` (đã gitignore) chứa file chờ người dùng tự xoá – không dùng.

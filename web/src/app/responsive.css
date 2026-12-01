@@ -407,3 +407,11 @@ input.input-bad { border-color: #d64545; }
   .gomoku-cell { font-size: 14px; }
   .hang-keys { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
+
+/* ---------- Phiên nghiêm ngặt: màn chắn khi quay lại / thoát toàn màn hình ---------- */
+.strict-guard { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 20px; background: rgba(14, 20, 36, .82); backdrop-filter: blur(6px); }
+.strict-guard-card { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; max-width: 460px; width: 100%; padding: 28px 24px; border: 1px solid var(--ink); border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 5px 5px 0 var(--marker); }
+.strict-guard-card h2 { margin: 0; }
+.strict-guard-icon { font-size: 40px; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) { .strict-guard-card { animation: guard-in .18s ease-out; } }
+@keyframes guard-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }

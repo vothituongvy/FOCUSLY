@@ -29,3 +29,8 @@ hr { border: none; border-top: 1px solid #e4e7f0; margin: 10px 0; }
 
 /* thuộc tính hidden phải thắng display của button (trước đây 2 nút cùng hiện) */
 [hidden] { display: none !important; }
+.blocked .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.blocked .btn.ghost { background: transparent; color: #fff4c4; border: 1px solid #5a6390; }
+.blocked .btn.ghost:hover { border-color: #fff4c4; }
+.blocked .small { font-size: 13px; }
+.blocked.on-break { background: radial-gradient(900px 600px at 50% 0%, #143024, #10241b); }

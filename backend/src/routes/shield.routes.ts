@@ -50,10 +50,13 @@ async function computeState(userId: string) {
   const sessionActive = Boolean(session && session.shieldEnabled && session.status === 'active');
   // Phiên nghiêm ngặt: giữ khoá tab cả lúc tạm dừng và giờ nghỉ (giờ nghỉ chỉ được xem trang khác TRONG FOCUSLY)
   const strictHold = Boolean(session && session.shieldEnabled && session.strict && ['active', 'paused', 'on_break'].includes(session.status));
+  // Focus Shield thường trong giờ nghỉ: vẫn giữ trang nhắc cho Block List (bấm "Vào trong giờ nghỉ" là mở được)
+  const breakHold = Boolean(session && session.shieldEnabled && !session.strict && session.status === 'on_break');
   const scheduleActive = isWithinSchedule(new Date(), tz, (user.shield?.schedule ?? []) as never);
   return {
-    active: sessionActive || strictHold || scheduleActive,
-    reason: sessionActive || strictHold ? 'session' : scheduleActive ? 'schedule' : null,
+    active: sessionActive || strictHold || breakHold || scheduleActive,
+    reason: sessionActive || strictHold || breakHold ? 'session' : scheduleActive ? 'schedule' : null,
+    onBreak: Boolean(session && session.status === 'on_break' && (strictHold || breakHold)),
     blockList: user.shield?.blockList ?? [],
     allowList: user.shield?.allowList ?? [],
     strict: strictHold,
