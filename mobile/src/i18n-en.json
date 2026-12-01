@@ -2113,5 +2113,7 @@
  "Giờ nghỉ chỉ dùng FOCUSLY – quay lại app nhé.": "During breaks you can only use FOCUSLY – come back to the app.",
  "Rời FOCUSLY {0} trong giờ nghỉ của phiên nghiêm ngặt": "Left FOCUSLY for {0} during a strict-session break",
  "Giờ nghỉ vẫn ở trong FOCUSLY nhé": "Stay inside FOCUSLY during breaks",
- "Bạn đã rời FOCUSLY {0}. Trong phiên nghiêm ngặt, giờ nghỉ chỉ được xem các mục khác trong FOCUSLY – lần này đã được ghi lại.": "You left FOCUSLY for {0}. In a strict session, breaks are for other FOCUSLY pages only – this was logged."
+ "Bạn đã rời FOCUSLY {0}. Trong phiên nghiêm ngặt, giờ nghỉ chỉ được xem các mục khác trong FOCUSLY – lần này đã được ghi lại.": "You left FOCUSLY for {0}. In a strict session, breaks are for other FOCUSLY pages only – this was logged.",
+ "Đang trong phiên nghiêm ngặt": "Strict session in progress",
+ "Xem tin nhắn, thông báo… vào giờ nghỉ nhé. Bây giờ hãy tập trung vào mục tiêu: {0}": "Check messages and notifications during your break. For now, focus on: {0}"
 }

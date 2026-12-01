@@ -33,7 +33,7 @@ import { AppState } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { consumeNotifyLink, consumeWidgetAction } from '../native';
 import { onPushOpen } from '../push';
-import { openLink } from './links';
+import { openLink, strictBlocksNavigation } from './links';
 import { ChatsScreen, ChatThreadScreen, useUnreadChats } from '../screens/ChatScreens';
 import { CommunityScreen } from '../screens/HubScreens';
 import { GamesScreen } from '../screens/GamesScreen';
@@ -284,7 +284,7 @@ export function RootNavigator() {
           <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
         </AuthStack.Navigator>
       )}
-      {status === 'authed' && <ChatHead route={route} onOpen={(chatId) => navRef.isReady() && navRef.navigate('ChatThread', { chatId })} onOpenAI={() => navRef.isReady() && navRef.navigate('AIChat')} />}
+      {status === 'authed' && <ChatHead route={route} onOpen={(chatId) => navRef.isReady() && !strictBlocksNavigation(navRef as never) && navRef.navigate('ChatThread', { chatId })} onOpenAI={() => navRef.isReady() && !strictBlocksNavigation(navRef as never) && navRef.navigate('AIChat')} />}
     </NavigationContainer>
   );
 }

@@ -1,5 +1,21 @@
 import { Linking } from 'react-native';
 import { checkForUpdate } from '../updateCheck';
+import { useSession } from '../store/session';
+import { showAlert } from '../components/Dialog';
+import { tr } from '../i18n';
+
+/**
+ * Phiên NGHIÊM NGẶT đang học (không phải giờ nghỉ): không cho mở màn khác qua thông báo,
+ * bong bóng chat… (trước đây chạm thông báo / bong bóng là thoát khỏi màn tập trung).
+ * Trả về true nếu đã chặn.
+ */
+export function strictBlocksNavigation(nav?: Nav): boolean {
+  const s = useSession.getState().session;
+  if (!s?.strict || s.status === 'on_break') return false;
+  showAlert(tr('Đang trong phiên nghiêm ngặt'), tr('Xem tin nhắn, thông báo… vào giờ nghỉ nhé. Bây giờ hãy tập trung vào mục tiêu: {0}', s.goal || ''));
+  nav?.navigate('Tabs', { screen: 'Focus' });
+  return true;
+}
 /**
  * Mở màn hình theo đường dẫn kiểu web (từ thông báo trong app / thông báo đẩy), VD:
  * /messages?chat=…, /rooms?code=…, /classes/<id>, /exams/<id>, /friends, /report
@@ -8,6 +24,7 @@ type Nav = { navigate: (name: string, params?: object) => void };
 
 export function openLink(nav: Nav, link?: string | null) {
   if (!link) return;
+  if (!link.startsWith('/focus') && !link.startsWith('/update') && strictBlocksNavigation(nav)) return;
   if (/^https?:\/\//.test(link)) return void Linking.openURL(link);
   if (link.startsWith('/update')) return void checkForUpdate(true);
   if (link.startsWith('/admin/feedback')) return nav.navigate('AdminFeedback');

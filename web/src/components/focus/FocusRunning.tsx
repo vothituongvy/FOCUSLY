@@ -274,7 +274,12 @@ export function FocusRunning({
     };
     const evaluate = async () => {
       if (!isAway() || leftFor !== null) return;
-      if (await awayIsAllowed()) return; // xem tài liệu được phép: không tính, kiểm tra lại sau
+      if (await awayIsAllowed()) {
+        // đang xem tài liệu được phép: thời gian này vẫn là học. Dời mốc "rời đi" tới bây giờ,
+        // để nếu sau đó chuyển sang chỗ khác thì chỉ tính từ lúc rời trang được phép (trước đây bị trừ cả lúc đọc tài liệu)
+        if (leftAt.current) leftAt.current = Date.now();
+        return;
+      }
       if (!isAway() || leftFor !== null) return;
       const st = sessionRef.current.status;
       const at = leftAt.current ?? Date.now();
@@ -336,7 +341,16 @@ export function FocusRunning({
         .then((r) => onChange(r.session))
         .catch(() => undefined);
     };
-    const onChangeVis = () => (isAway() ? onAway() : onBack());
+    // Đợi trình duyệt chuyển focus xong rồi mới xét: bấm vào khung nhúng (iframe) làm cửa sổ "blur"
+    // trước khi focus vào khung – xét ngay sẽ tưởng là rời đi và ghi sai mốc thời gian.
+    let disposed = false;
+    let settle: ReturnType<typeof setTimeout> | null = null;
+    const onChangeVis = () => {
+      if (settle) clearTimeout(settle);
+      settle = setTimeout(() => {
+        if (!disposed) (isAway() ? onAway() : onBack());
+      }, 60);
+    };
     document.addEventListener('visibilitychange', onChangeVis);
     window.addEventListener('blur', onChangeVis);
     window.addEventListener('focus', onChangeVis);
@@ -344,6 +358,8 @@ export function FocusRunning({
       document.removeEventListener('visibilitychange', onChangeVis);
       window.removeEventListener('blur', onChangeVis);
       window.removeEventListener('focus', onChangeVis);
+      disposed = true;
+      if (settle) clearTimeout(settle);
       clearTimers();
     };
   }, [session.id, session.shieldEnabled, session.goal, offsetMs, onChange, strict, act]);
