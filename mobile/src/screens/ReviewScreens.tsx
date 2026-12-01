@@ -8,7 +8,7 @@ import { useData } from '../store/data';
 import { colors } from '../theme';
 import type { Goal } from '../types';
 import type { AppStackParams } from '../navigation/types';
-import { Button, Card, Chip, Chips, Empty, Field, H3, Muted, Row, Screen, s } from '../components/ui';
+import { Button, Card, Chip, Chips, dismissKeyboardOr, Empty, Field, H3, ModalKeyboard, Muted, Row, s, Screen } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { MonthCalendar, dayKey, keyToDate } from '../components/MonthCalendar';
 import { LOCALE, tr } from '../i18n';
@@ -254,7 +254,8 @@ function GoalSheet({ goal, visible, onClose, onSave, onDelete }: { goal: Goal | 
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }} onPress={onClose} />
+      <ModalKeyboard>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }} onPress={dismissKeyboardOr(onClose)} />
       <View style={{ maxHeight: '90%', backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
           <H3>{goal ? tr('Sửa mục tiêu') : tr('Mục tiêu mới')}</H3>
@@ -294,6 +295,7 @@ function GoalSheet({ goal, visible, onClose, onSave, onDelete }: { goal: Goal | 
           {onDelete && <Button title={tr('Xoá mục tiêu')} variant="danger" onPress={onDelete} />}
         </ScrollView>
       </View>
+      </ModalKeyboard>
     </Modal>
   );
 }

@@ -10,7 +10,7 @@ import { useData } from '../store/data';
 import { colors } from '../theme';
 import type { Conversation, Insight } from '../types';
 import type { AppStackParams } from '../navigation/types';
-import { Button, Card, Chip, Chips, Empty, H3, KeyboardView, Muted, Row, Screen, s } from '../components/ui';
+import { Button, Card, Chip, Chips, dismissKeyboardOr, Empty, H3, KeyboardView, ModalKeyboard, Muted, Row, s, Screen } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { ForecastCard } from '../components/FocusForecast';
 import { Feedback } from '../components/Feedback';
@@ -272,7 +272,8 @@ function HistorySheet({ visible, onClose, onPick }: { visible: boolean; onClose:
   }, [visible, load]);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }} onPress={onClose} />
+      <ModalKeyboard>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }} onPress={dismissKeyboardOr(onClose)} />
       <View style={{ maxHeight: '75%', backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, gap: 10 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <H3>{tr('Lịch sử trò chuyện')}</H3>
@@ -303,6 +304,7 @@ function HistorySheet({ visible, onClose, onPick }: { visible: boolean; onClose:
           ))}
         </ScrollView>
       </View>
+      </ModalKeyboard>
     </Modal>
   );
 }

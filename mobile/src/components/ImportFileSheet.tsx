@@ -4,7 +4,7 @@ import { Text, TextInput } from './AppText';
 import { api, errorMessage } from '../api/client';
 import { colors } from '../theme';
 import type { Question } from '../types';
-import { Button, Chip, H3, Muted, Row, s } from './ui';
+import { Button, Chip, dismissKeyboardOr, H3, ModalKeyboard, Muted, Row, s } from './ui';
 import { Icon } from './Icon';
 import { tr } from '../i18n';
 
@@ -104,7 +104,8 @@ export function ImportFileSheet<T extends 'quiz' | 'flashcards'>({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }} onPress={busy ? undefined : onClose} />
+      <ModalKeyboard>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }} onPress={busy ? undefined : dismissKeyboardOr(onClose)} />
       <View style={{ maxHeight: '88%', backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
           <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
@@ -193,6 +194,7 @@ export function ImportFileSheet<T extends 'quiz' | 'flashcards'>({
           <Button title={tr('Tạo bản nháp')} icon="upload" disabled={(source === 'file' ? !file : !pasted.trim()) || busy} onPress={run} />
         </ScrollView>
       </View>
+      </ModalKeyboard>
     </Modal>
   );
 }

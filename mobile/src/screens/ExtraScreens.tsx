@@ -10,7 +10,7 @@ import { useData } from '../store/data';
 import { colors } from '../theme';
 import type { FocusSession, NotificationSettings, User } from '../types';
 import type { AppStackParams } from '../navigation/types';
-import { Button, Card, Chip, Chips, Empty, Field, H3, Muted, Row, Screen, s } from '../components/ui';
+import { Button, Card, Chip, Chips, dismissKeyboardOr, Empty, Field, H3, ModalKeyboard, Muted, Row, s, Screen } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { LANG, LOCALE, tr } from '../i18n';
 import { refreshPushToken } from '../push';
@@ -103,7 +103,8 @@ export function HistoryScreen() {
       {list.length > limit && <Button title={tr('Xem thêm')} variant="secondary" onPress={() => setLimit(limit + PAGE)} />}
 
       <Modal visible={!!detail} transparent animationType="slide" onRequestClose={() => setDetail(null)}>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }} onPress={() => setDetail(null)} />
+        <ModalKeyboard>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }} onPress={dismissKeyboardOr(() => setDetail(null))} />
         {detail && (
           <View style={{ maxHeight: '75%', backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, gap: 10 }}>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
@@ -135,6 +136,7 @@ export function HistoryScreen() {
             </ScrollView>
           </View>
         )}
+        </ModalKeyboard>
       </Modal>
     </Screen>
   );

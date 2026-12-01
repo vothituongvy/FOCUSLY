@@ -82,7 +82,7 @@ export function QuickReset({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(18,26,46,0.97)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 18 }}>
-        <Text style={{ color: '#eef0ff', fontSize: 20, fontWeight: '800' }}>Quick Reset</Text>
+        <Text style={{ color: '#eef0ff', fontSize: 20, fontWeight: '800' }}>{tr('Lấy lại tập trung nhanh')}</Text>
         {step === 'choose' && (
           <View style={{ width: '100%', gap: 12 }}>
             <Muted style={{ color: '#9aa0c7', textAlign: 'center' }}>{tr('Bị gián đoạn là bình thường. Chọn cách quay lại:')}</Muted>

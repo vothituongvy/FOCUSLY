@@ -125,7 +125,7 @@ export default function AnalyticsPage() {
                 [tr('Huỷ giữa chừng'), String(a.metrics.abandonedSessions)],
                 [tr('Độ dài TB'), a.metrics.avgSessionMinutes != null ? tr('{0} phút', a.metrics.avgSessionMinutes) : '—'],
                 [tr('Nghỉ'), mins(a.metrics.breakMinutes)],
-                ['Quick Reset', tr('{0} lần · quay lại {1}', a.metrics.recoveries, pct(a.metrics.recoveryResumeRate))],
+                [tr('Lấy lại tập trung'), tr('{0} lần · quay lại {1}', a.metrics.recoveries, pct(a.metrics.recoveryResumeRate))],
               ].map(([k, v]) => (
                 <div key={k} className="row between small">
                   <span className="muted">{k}</span>

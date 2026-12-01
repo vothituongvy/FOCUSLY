@@ -8,7 +8,7 @@ import type { AppStackParams } from '../navigation/types';
 import { api, errorMessage } from '../api/client';
 import { useApi } from '../components/useApi';
 import { colors } from '../theme';
-import { Button, Card, Chip, Chips, Empty, Field, H1, H3, Loading, Muted, Row, Screen, s } from '../components/ui';
+import { Button, Card, Chip, Chips, Empty, Field, H1, H3, Loading, ModalKeyboard, Muted, Row, s, Screen } from '../components/ui';
 import { HubTiles } from '../components/HubTiles';
 import { tr } from '../i18n';
 import { APP_VERSION } from '../config';
@@ -284,6 +284,7 @@ function FeedbackSheet({ f, onClose, onSaved }: { f: AdminFb; onClose: () => voi
   };
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
+      <ModalKeyboard>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
           <H1>{tr(FB_TYPE[f.type])}</H1>
@@ -307,6 +308,7 @@ function FeedbackSheet({ f, onClose, onSaved }: { f: AdminFb; onClose: () => voi
           <Button variant="ghost" title={tr('Huỷ')} onPress={onClose} />
         </ScrollView>
       </SafeAreaView>
+      </ModalKeyboard>
     </Modal>
   );
 }

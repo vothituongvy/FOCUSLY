@@ -1,7 +1,7 @@
 import React, { ReactNode, useContext } from 'react';
 import { HeaderHeightContext } from '@react-navigation/elements';
 import { useRoute } from '@react-navigation/native';
-import { ActivityIndicator, Image, Animated, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleProp, StyleSheet, TextInputProps, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleProp, StyleSheet, TextInputProps, View, ViewStyle } from 'react-native';
 import { Text, TextInput } from './AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts, radius, tints } from '../theme';
@@ -14,6 +14,33 @@ import { FadeIn, useAnimatedNumber, usePressScale } from './motion';
  * Đẩy nội dung lên trên bàn phím. Android bật edge-to-edge nên cửa sổ không tự co lại khi bàn phím mở
  * -> phải tự chừa chỗ (padding) cho cả Android lẫn iOS, trừ đi chiều cao thanh tiêu đề (nếu có).
  */
+/**
+ * Bọc nội dung một Modal có ô nhập:
+ *  - tự đẩy nội dung lên trên bàn phím (Modal là cửa sổ riêng nên không tự co lại như màn thường)
+ *  - chạm vào chỗ trống (không phải nút / ô nhập) thì ẩn bàn phím
+ */
+export function ModalKeyboard({ children }: { children: ReactNode }) {
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <View
+        style={{ flex: 1 }}
+        onStartShouldSetResponder={() => {
+          if (Keyboard.isVisible()) Keyboard.dismiss();
+          return false;
+        }}
+      >
+        {children}
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+/** Chạm nền mờ của khung trượt: đang mở bàn phím thì chỉ ẩn bàn phím (không đóng khung, không mất chữ đang gõ) */
+export const dismissKeyboardOr = (fn?: () => void) => () => {
+  if (Keyboard.isVisible()) Keyboard.dismiss();
+  else fn?.();
+};
+
 export function KeyboardView({ children }: { children: ReactNode }) {
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   return (

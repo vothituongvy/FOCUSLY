@@ -12,7 +12,7 @@ import { fmtClock, fmtDuration, timerInfo } from '../offline/sessionLogic';
 import { colors, tints } from '../theme';
 import { REASONS, type DistractionReason, type FocusSession, type Pomodoro } from '../types';
 import type { TabParams } from '../navigation/types';
-import { Button, Card, Chip, Chips, Field, H1, Muted, Row, Screen, s } from '../components/ui';
+import { Button, Card, Chip, Chips, dismissKeyboardOr, Field, H1, ModalKeyboard, Muted, Row, s, Screen } from '../components/ui';
 import { QuickReset } from '../components/QuickReset';
 import { PLATFORM } from '../config';
 import { focusLockAvailable, isScreenLocked, lockScreen } from '../focusLock';
@@ -326,7 +326,7 @@ function Running({ session }: { session: FocusSession }) {
         // vẫn cho dùng app khác, nhưng nhắc quay lại (giống Messenger báo tin)
         remindTimer = setTimeout(
           () => showLocalNotification(tr('Bạn đang trong phiên tập trung 🎯'), tr('Quay lại FOCUSLY để học tiếp: {0}', session.goal), { link: '/focus', tag: 'focus-reminder' }),
-          8000,
+          3000, // giống web: rời app 3 giây là nhắc (trước đây 8 giây – lướt nhanh sang app khác rồi về thì không thấy nhắc)
         );
       }
       if (state === 'active' && remindTimer) {
@@ -338,17 +338,17 @@ function Running({ session }: { session: FocusSession }) {
         const left = leftAt.current;
         leftAt.current = null;
         const secs = Math.round((Date.now() - left) / 1000);
-        if (secs >= (session.strict ? 2 : 10)) {
+        if (secs >= (session.strict ? 2 : 5)) {
           void appLeave(new Date(left + offsetMs), new Date(Date.now() + offsetMs));
           if (session.strict) {
             showAlert(tr('Đồng hồ đã dừng'), tr('Bạn đã rời FOCUSLY {0}. Thời gian đó không được tính.', fmtDuration(secs)), [
               { text: tr('Học tiếp'), onPress: () => void resume() },
-              { text: 'Quick Reset', onPress: () => setRecover('app_leave') },
+              { text: tr('Lấy lại tập trung'), onPress: () => setRecover('app_leave') },
             ]);
           } else {
             showAlert(tr('Bạn vừa rời ứng dụng'), tr('Bạn đã rời {0}. Có phải bạn bị phân tâm?', fmtDuration(secs)), [
               { text: tr('Ghi nguyên nhân'), onPress: () => setShowDistraction(true) },
-              { text: 'Quick Reset', onPress: () => setRecover('app_leave') },
+              { text: tr('Lấy lại tập trung'), onPress: () => setRecover('app_leave') },
               { text: tr('Không'), style: 'cancel' },
             ]);
           }
@@ -439,7 +439,7 @@ function Running({ session }: { session: FocusSession }) {
             <Text style={{ color: mutedC, fontWeight: '600', padding: 10 }}>{tr('Tôi đang bị phân tâm')}</Text>
           </Pressable>
           <Pressable onPress={() => setRecover('manual')}>
-            <Text style={{ color: mutedC, fontWeight: '600', padding: 10 }}>Quick Reset</Text>
+            <Text style={{ color: mutedC, fontWeight: '600', padding: 10 }}>{tr('Lấy lại tập trung')}</Text>
           </Pressable>
           <Pressable onPress={() => setShowTranslate(true)}>
             <Text style={{ color: mutedC, fontWeight: '600', padding: 10 }}>{tr('Dịch Anh ⇄ Việt')}</Text>
@@ -475,13 +475,15 @@ function Running({ session }: { session: FocusSession }) {
 function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} onPress={onClose} />
+      <ModalKeyboard>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} onPress={dismissKeyboardOr(onClose)} />
       <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 14, maxHeight: '85%' }}>
         <Text style={[s.h3, { fontSize: 18 }]}>{title}</Text>
         <ScrollView contentContainerStyle={{ gap: 14 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {children}
         </ScrollView>
       </View>
+      </ModalKeyboard>
     </Modal>
   );
 }

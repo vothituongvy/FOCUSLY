@@ -8,7 +8,7 @@ import { kvGet, kvSet } from '../offline/db';
 import { useData } from '../store/data';
 import { colors } from '../theme';
 import { REASON_LABEL, REASONS, type DistractionReason, type DistractionStats } from '../types';
-import { Button, Card, Chip, Chips, Empty, Field, H1, H3, Muted, ProgressBar, Row, SyncBar, s } from '../components/ui';
+import { Button, Card, Chip, Chips, dismissKeyboardOr, Empty, Field, H1, H3, ModalKeyboard, Muted, ProgressBar, Row, s, SyncBar } from '../components/ui';
 import { LOCALE, tr } from '../i18n';
 import { showAlert } from '../components/Dialog';
 
@@ -148,7 +148,8 @@ function AddDistraction({ visible, onClose }: { visible: boolean; onClose: () =>
   const [note, setNote] = useState('');
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.45)' }} onPress={onClose} />
+      <ModalKeyboard>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.45)' }} onPress={dismissKeyboardOr(onClose)} />
       <View style={{ backgroundColor: colors.surface, padding: 20, gap: 12, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
         <Text style={[s.h3, { fontSize: 18 }]}>{tr('Ghi nhận phân tâm')}</Text>
         <Chips>
@@ -175,6 +176,7 @@ function AddDistraction({ visible, onClose }: { visible: boolean; onClose: () =>
           }}
         />
       </View>
+      </ModalKeyboard>
     </Modal>
   );
 }

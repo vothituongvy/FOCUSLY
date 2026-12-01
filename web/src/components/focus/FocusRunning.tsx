@@ -593,7 +593,7 @@ export function FocusRunning({
           <Icon name="zap" size={16} />{' '}{tr('Tôi đang bị phân tâm')}
         </button>
         <button className="btn ghost" onClick={() => setRecover({ trigger: 'manual' })}>
-          <Icon name="wind" size={16} /> Quick Reset
+          <Icon name="wind" size={16} /> {tr('Lấy lại tập trung')}
         </button>
         <button className="btn ghost" onClick={() => setShowTranslate((v) => !v)} aria-expanded={showTranslate}>
           <Icon name="translate" size={16} />{' '}{tr('Dịch Anh ⇄ Việt')}

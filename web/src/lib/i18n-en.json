@@ -2072,5 +2072,7 @@
  "Chỉ mở được FOCUSLY và Trang được phép, chuyển tab sẽ bị kéo về": "Only FOCUSLY and allowed sites open; other tabs get pulled back",
  "Rời FOCUSLY hay thoát toàn màn hình: đồng hồ dừng, quay lại phải bấm Học tiếp": "Leaving FOCUSLY or fullscreen stops the timer; tap Keep studying to return",
  "Giờ nghỉ: chỉ xem được các mục khác trong FOCUSLY (cần xác nhận)": "On breaks: only other FOCUSLY pages (with confirmation)",
- "Nhắc khi mở trang gây xao nhãng hoặc rời đi – vẫn cho bạn quyết định.": "Reminds you when you open distracting sites or leave – you still decide."
+ "Nhắc khi mở trang gây xao nhãng hoặc rời đi – vẫn cho bạn quyết định.": "Reminds you when you open distracting sites or leave – you still decide.",
+ "Lấy lại tập trung": "Quick Reset",
+ "Lấy lại tập trung nhanh": "Quick Reset – regain focus"
 }

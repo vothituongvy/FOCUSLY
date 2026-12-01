@@ -11,7 +11,7 @@ import { useApi } from '../components/useApi';
 import { onSocket } from '../socket';
 import { useAuth } from '../store/auth';
 import { colors } from '../theme';
-import { Button, Chip, Chips, Empty, Field, H1, H3, KeyboardView, Loading, Muted, Row, s } from '../components/ui';
+import { Button, Chip, Chips, dismissKeyboardOr, Empty, Field, H1, H3, KeyboardView, Loading, ModalKeyboard, Muted, Row, s } from '../components/ui';
 import { Icon, type IconName } from '../components/Icon';
 import { tr } from '../i18n';
 import { Avatar } from './SocialScreens';
@@ -198,6 +198,7 @@ export function NewChatSheet({ mode, onClose, onCreated }: { mode: '' | 'direct'
   };
   return (
     <Modal visible={!!mode} animationType="slide" onRequestClose={onClose}>
+      <ModalKeyboard>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
           <Row style={{ flexWrap: 'nowrap' }}>
@@ -242,6 +243,7 @@ export function NewChatSheet({ mode, onClose, onCreated }: { mode: '' | 'direct'
           {!!error && <Text style={s.error}>{error}</Text>}
         </ScrollView>
       </SafeAreaView>
+      </ModalKeyboard>
     </Modal>
   );
 }
@@ -610,6 +612,7 @@ function ChatSettingsSheet({ visible, onClose, chat, me, onChanged, onLeft }: { 
   const candidates = (friends.data?.items ?? []).filter((f) => f.status === 'accepted' && !chat.members.some((m) => m.id === f.id));
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <ModalKeyboard>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
           <Row style={{ flexWrap: 'nowrap' }}>
@@ -697,6 +700,7 @@ function ChatSettingsSheet({ visible, onClose, chat, me, onChanged, onLeft }: { 
           {!!error && <Text style={s.error}>{error}</Text>}
         </ScrollView>
       </SafeAreaView>
+      </ModalKeyboard>
     </Modal>
   );
 }
@@ -736,7 +740,8 @@ function MessageActions({
       ];
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(12,10,6,0.45)', justifyContent: 'flex-end' }}>
+      <ModalKeyboard>
+      <Pressable onPress={dismissKeyboardOr(onClose)} style={{ flex: 1, backgroundColor: 'rgba(12,10,6,0.45)', justifyContent: 'flex-end' }}>
         <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 10, paddingBottom: 26, paddingHorizontal: 12 }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.borderStrong, marginBottom: 10 }} />
           {!!(msg.text || msg.image) && !msg.recalled && (
@@ -761,6 +766,7 @@ function MessageActions({
           ))}
         </Pressable>
       </Pressable>
+      </ModalKeyboard>
     </Modal>
   );
 }
@@ -786,6 +792,7 @@ function ForwardSheet({ msg, fromChatId, onClose, onDone }: { msg: Msg; fromChat
   };
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
+      <ModalKeyboard>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
         <Row style={{ flexWrap: 'nowrap', padding: 16 }}>
           <View style={{ flex: 1 }}>
@@ -830,6 +837,7 @@ function ForwardSheet({ msg, fromChatId, onClose, onDone }: { msg: Msg; fromChat
           <Button variant="marker" title={picked.length ? tr('Gửi tới {0} cuộc trò chuyện', picked.length) : tr('Chọn nơi nhận')} disabled={!picked.length} loading={busy} onPress={go} />
         </View>
       </SafeAreaView>
+      </ModalKeyboard>
     </Modal>
   );
 }

@@ -9,7 +9,7 @@ import { api, errorMessage } from '../api/client';
 import { useApi } from '../components/useApi';
 import { useData } from '../store/data';
 import { colors } from '../theme';
-import { Button, Card, Chip, Chips, Empty, Field, H1, H3, Loading, Muted, ProgressBar, Row, Screen, s } from '../components/ui';
+import { Button, Card, Chip, Chips, Empty, Field, H1, H3, Loading, ModalKeyboard, Muted, ProgressBar, Row, s, Screen } from '../components/ui';
 import { tr } from '../i18n';
 import { Avatar } from './SocialScreens';
 import { showAlert } from '../components/Dialog';
@@ -112,6 +112,7 @@ export function LibraryScreen() {
         ))
       )}
       <Modal visible={shareOpen} animationType="slide" onRequestClose={() => (setShareOpen(false), void list.reload())}>
+        <ModalKeyboard>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
           <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
             <H1>{tr('Chia sẻ bộ của tôi')}</H1>
@@ -139,8 +140,10 @@ export function LibraryScreen() {
             <Button variant="ghost" title={tr('Đóng')} onPress={() => (setShareOpen(false), void list.reload())} />
           </ScrollView>
         </SafeAreaView>
+        </ModalKeyboard>
       </Modal>
       <Modal visible={!!open} animationType="slide" onRequestClose={() => setOpen(null)}>
+        <ModalKeyboard>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
           {open && (
             <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
@@ -163,6 +166,7 @@ export function LibraryScreen() {
             </ScrollView>
           )}
         </SafeAreaView>
+        </ModalKeyboard>
       </Modal>
     </Screen>
   );
@@ -413,6 +417,7 @@ function AssignSheet({ visible, onClose, classId, decks, quizzes, onDone }: { vi
   };
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <ModalKeyboard>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
           <H1>{tr('Giao bài cho lớp')}</H1>
@@ -434,6 +439,7 @@ function AssignSheet({ visible, onClose, classId, decks, quizzes, onDone }: { vi
           <Button variant="ghost" title={tr('Huỷ')} onPress={onClose} />
         </ScrollView>
       </SafeAreaView>
+      </ModalKeyboard>
     </Modal>
   );
 }

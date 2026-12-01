@@ -94,7 +94,7 @@ export function QuickReset({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={tr('Quick Reset – lấy lại tập trung')}>
+    <Modal open={open} onClose={onClose} title={tr('Lấy lại tập trung nhanh')}>
       {step === 'choose' && (
         <div className="col" style={{ gap: 12 }}>
           <p className="muted">{tr('Bị gián đoạn là bình thường. Chọn một cách để quay lại:')}</p>

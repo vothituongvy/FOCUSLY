@@ -3,9 +3,9 @@
  * Cùng API với web: /play/challenges, /play/gardens, /social/friends.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Keyboard, Modal, Pressable, ScrollView, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
-import { Button, Card, Chip, Chips, H3, Muted, ProgressBar, Row, s } from '../components/ui';
+import { Button, Card, Chip, Chips, dismissKeyboardOr, H3, ModalKeyboard, Muted, ProgressBar, Row, s } from '../components/ui';
 import { showAlert } from '../components/Dialog';
 import { api, errorMessage } from '../api/client';
 import { onSocket } from '../socket';
@@ -31,8 +31,9 @@ export function useFriends() {
 function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={onClose}>
-        <Pressable onPress={() => undefined} style={{ backgroundColor: colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, maxHeight: '85%', padding: 16, gap: 12 }}>
+      <ModalKeyboard>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={dismissKeyboardOr(onClose)}>
+        <Pressable onPress={() => Keyboard.dismiss()} style={{ backgroundColor: colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, maxHeight: '85%', padding: 16, gap: 12 }}>
           <Row style={{ flexWrap: 'nowrap' }}>
             <Text style={{ flex: 1, fontSize: 18, fontWeight: '800', color: colors.text, fontFamily: fonts.display }}>{title}</Text>
             <Button small variant="ghost" title="✕" onPress={onClose} />
@@ -42,6 +43,7 @@ function Sheet({ open, title, onClose, children }: { open: boolean; title: strin
           </ScrollView>
         </Pressable>
       </Pressable>
+      </ModalKeyboard>
     </Modal>
   );
 }

@@ -66,7 +66,7 @@ const vi: GuideSection[] = [
     points: [
       "Pomodoro: học 25 phút, nghỉ 5 phút, sau vài vòng nghỉ dài. Tuỳ chỉnh: tự đặt số phút. Tự do: đồng hồ đếm lên.",
       "Trong phiên có thể Tạm dừng, Nghỉ, và bấm “Tôi đang bị phân tâm” để ghi lại lý do.",
-      "Quick Reset: bài hít thở ngắn khi mất tập trung, rồi nhắc lại mục tiêu để quay về.",
+      "Lấy lại tập trung (Quick Reset): bài hít thở ngắn khi mất tập trung, rồi nhắc lại mục tiêu để quay về.",
       "Dịch Anh ⇄ Việt: tra từ (có phiên âm, nghĩa, ví dụ), dịch câu ngay trong phiên.",
       "Kết thúc phiên: tự đánh giá, đánh dấu nhiệm vụ xong và viết lại điều vừa học (Active Recall).",
       "Bỏ dở phiên giữa chừng thì “bạn đồng hành” (nếu bạn đã chọn) sẽ nhận thông báo để động viên bạn quay lại.",
