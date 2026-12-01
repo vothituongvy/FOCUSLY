@@ -335,7 +335,7 @@ function GameBoard({ room, state, meId, isMyTurn, busy, onAction, word, setWord,
   const locked = busy || room.status !== 'playing';
   if (room.game === 'tictactoe' || room.game === 'connect4') {
     const columns = room.game === 'connect4' ? 7 : 3;
-    return <div className="col"><p>{isMyTurn ? tr('Lượt của bạn') : tr('Đang chờ đối thủ…')}</p>{room.game === 'connect4' && <div className="row">{Array.from({ length: columns }, (_, i) => <button className="btn ghost" key={i} disabled={locked || !isMyTurn} onClick={() => void onAction('drop', i)}>↓</button>)}</div>}
+    return <div className="col"><p>{isMyTurn ? tr('Lượt của bạn') : tr('Đang chờ đối thủ…')}</p>{room.game === 'connect4' && <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(48px, 72px))`, gap: 6 }}>{Array.from({ length: columns }, (_, i) => <button className="btn ghost" key={i} disabled={locked || !isMyTurn} onClick={() => void onAction('drop', i)}>↓</button>)}</div>}
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(48px, 72px))`, gap: 6 }}>{(state.board ?? []).map((cell, index) => <button key={index} className="btn secondary" style={{ minHeight: 52, fontSize: 20 }} disabled={locked || !isMyTurn || Boolean(cell) || room.game === 'connect4'} onClick={() => void onAction('move', index)}>{room.game === 'tictactoe' ? cell ?? '·' : cell === 'R' ? '🔴' : cell === 'Y' ? '🟡' : '·'}</button>)}</div></div>;
   }
   if (room.game === 'gomoku') {

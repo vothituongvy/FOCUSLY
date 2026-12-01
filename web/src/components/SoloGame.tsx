@@ -239,7 +239,7 @@ function ConnectFour() {
     setResult(hasConnectFour(next, 'Y') ? tr('Máy thắng!') : next.every(Boolean) ? tr('Hòa!') : '');
   };
   return <div className="col"><p>{result || tr('Chọn một cột để thả quân đỏ. Bạn là đỏ, máy là vàng.')}</p>
-    <div className="row">{Array.from({ length: 7 }, (_, col) => <button key={col} className="btn ghost sm" disabled={Boolean(result)} onClick={() => drop(col)}>↓</button>)}</div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(30px, 44px))', gap: 4 }}>{Array.from({ length: 7 }, (_, col) => <button key={col} className="btn ghost sm" disabled={Boolean(result)} onClick={() => drop(col)}>↓</button>)}</div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(30px, 44px))', gap: 4 }}>{board.map((cell, index) => <span key={index} style={{ display: 'grid', placeItems: 'center', aspectRatio: 1, borderRadius: '50%', background: cell === 'R' ? '#e05b50' : cell === 'Y' ? '#edc942' : 'var(--surface-2)' }}>{cell ? '●' : ''}</span>)}</div>
   </div>;
 }

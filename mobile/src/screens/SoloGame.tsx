@@ -240,7 +240,7 @@ function ConnectFour() {
     setResult(hasConnectFour(next, 'Y') ? tr('Máy thắng!') : next.every(Boolean) ? tr('Hòa!') : '');
   };
   return <View style={{ gap: 8 }}><Muted>{result || tr('Chọn một cột để thả quân đỏ. Bạn là đỏ, máy là vàng.')}</Muted>
-    <Row>{Array.from({ length: 7 }, (_, col) => <Button key={col} small variant="ghost" title="↓" disabled={Boolean(result)} onPress={() => drop(col)} />)}</Row>
+    <View style={{ flexDirection: 'row', gap: 2 }}>{Array.from({ length: 7 }, (_, col) => <Button key={col} small variant="ghost" title="↓" disabled={Boolean(result)} onPress={() => drop(col)} style={{ width: '13.5%' }} />)}</View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}>{board.map((cell, index) => <View key={index} style={{ width: '13.5%', aspectRatio: 1, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: cell === 'R' ? colors.danger : cell === 'Y' ? colors.marker : colors.surface2 }}><Text style={{ color: colors.text }}>●</Text></View>)}</View>
   </View>;
 }
