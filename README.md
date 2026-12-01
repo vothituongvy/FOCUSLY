@@ -107,9 +107,9 @@ Sau khi deploy:
 | Trợ lý AI (Phase 3) | `ANTHROPIC_API_KEY`, `AI_MODEL` (mặc định `claude-haiku-5-5`), `AI_MAX_REQUESTS_PER_HOUR` |
 | Push notification Mobile | `FIREBASE_SERVICE_ACCOUNT_BASE64` + chạy `mobile/setup-push.sh` |
 | Lưu file bền vững | `CLOUDINARY_*` |
-| Gửi email đặt lại mật khẩu | `SMTP_*` |
+| Gửi email đặt lại mật khẩu | `RESEND_API_KEY` + `MAIL_FROM` (hoặc `BREVO_API_KEY` / `SMTP_*`) |
 
-Thiếu các biến này app vẫn chạy: AI trả thông báo "chưa cấu hình", thông báo chỉ hiện in-app, file lưu local, link reset in ra console.
+Thiếu các biến này app vẫn chạy: AI trả thông báo "chưa cấu hình", thông báo chỉ hiện in-app, file lưu local, link reset in ra console. `onboarding@resend.dev` bị giới hạn người nhận; muốn gửi cho mọi người dùng cần xác minh domain và đặt `MAIL_FROM` trên domain đó.
 
 Chạy toàn bộ bằng Docker: `docker compose -f docker-compose.prod.yml up -d --build`
 

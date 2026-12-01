@@ -50,11 +50,18 @@ Image backend multi-stage, chạy user không phải root, có HEALTHCHECK. Web 
 | Bước | Việc cần làm |
 |---|---|
 | Atlas | Tạo cluster M0 → Network Access `0.0.0.0/0` (Render không có IP tĩnh) → user DB → copy URI |
-| Render | New → Blueprint → chọn repo (`render.yaml`). Điền `MONGODB_URI`, `CORS_ORIGINS`, `WEB_URL`, `PUBLIC_API_URL`, tuỳ chọn `ANTHROPIC_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_BASE64`, `CLOUDINARY_*`, `SMTP_*`. Build tự chạy `npm run db:indexes` |
+| Render | New → Blueprint → chọn repo (`render.yaml`). Điền `MONGODB_URI`, `CORS_ORIGINS`, `WEB_URL`, `PUBLIC_API_URL`, tuỳ chọn `RESEND_API_KEY` + `MAIL_FROM`, `BREVO_API_KEY`, `SMTP_*`, `ANTHROPIC_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_BASE64`, `CLOUDINARY_*`. Build tự chạy `npm run db:indexes` |
 | Vercel | Import repo, Root Directory `web`, env `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_EXTENSION_ID` |
 | Cloudinary | **Nên bật** – Render free không lưu file lâu dài (file trong `uploads/` mất khi redeploy) |
 | Firebase | Project → Cloud Messaging → Service account → JSON → `base64 -w0 sa.json` → `FIREBASE_SERVICE_ACCOUNT_BASE64` |
 | Anthropic | Tạo API key → `ANTHROPIC_API_KEY`. AI **có tính phí theo token** – giữ `AI_MAX_REQUESTS_PER_HOUR` thấp |
+
+### Gửi email đặt lại mật khẩu
+
+- Đặt `RESEND_API_KEY` và `MAIL_FROM` trong Environment của dịch vụ backend. Có thể dùng `FOCUSLY <onboarding@resend.dev>` ngay, nhưng Resend giới hạn người nhận theo quyền của tài khoản.
+- Để gửi email reset cho tất cả người dùng, xác minh domain gửi trong Resend rồi đặt `MAIL_FROM` thành địa chỉ trên domain đó (ví dụ `FOCUSLY <no-reply@domain-da-xac-minh.vn>`).
+- Khi cấu hình Resend, hệ thống gửi email qua HTTPS API; Resend được ưu tiên hơn Brevo và SMTP. Không đưa API key vào Git.
+- Có thể dùng `BREVO_API_KEY` hoặc `SMTP_*` thay thế. Không cấu hình nhà cung cấp thì backend chỉ in nội dung email reset vào log để phát triển local.
 
 ## 5. Giám sát
 

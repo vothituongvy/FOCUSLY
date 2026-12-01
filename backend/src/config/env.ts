@@ -33,7 +33,9 @@ export const env = {
     port: Number(process.env.SMTP_PORT ?? 587),
     user: process.env.SMTP_USER ?? '',
     pass: process.env.SMTP_PASS ?? '',
-    from: process.env.MAIL_FROM ?? 'FOCUSLY <no-reply@focusly.app>',
+    from: process.env.MAIL_FROM ?? 'FOCUSLY <onboarding@resend.dev>',
+    /** Resend HTTPS API – gửi mail được trên Render free. */
+    resendApiKey: process.env.RESEND_API_KEY ?? '',
     /** Brevo (brevo.com) – gửi email qua HTTPS API, dùng được trên Render free (Render chặn cổng SMTP 25/465/587) */
     brevoApiKey: process.env.BREVO_API_KEY ?? '',
   },

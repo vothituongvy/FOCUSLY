@@ -7,7 +7,7 @@ services:
     buildCommand: npm install --include=dev && npm run build && npm run db:indexes
     startCommand: npm start
     healthCheckPath: /health
-    # Các biến tuỳ chọn (Cloudinary, ANTHROPIC_API_KEY, SMTP, Firebase, Google)
+    # Các biến tuỳ chọn (Cloudinary, AI, Resend/Brevo/SMTP, Firebase, Google)
     # thêm sau trong Render: Dashboard > focusly-api > Environment
     envVars:
       - key: NODE_ENV
