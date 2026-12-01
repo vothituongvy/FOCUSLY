@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useBackToClose } from '../backToClose';
 import { Animated, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { useData } from '../store/data';
@@ -133,6 +134,12 @@ export function GamesScreen() {
   });
   const [game, setGame] = useState<FunId | StudyId | null>(null);
   const [, bump] = useState(0);
+  const closeGame = useCallback(() => {
+    setGame(null);
+    bump((n) => n + 1); // làm mới kỷ lục trên thẻ
+  }, []);
+  // Đang chơi: nút Back / mũi tên trên thanh tiêu đề đưa về danh sách trò chơi
+  useBackToClose(game !== null, closeGame);
   const setTab = (t: Tab) => {
     setTabState(t);
     prefSet('games.tab', t);
@@ -156,16 +163,7 @@ export function GamesScreen() {
         <View style={{ borderRadius: 14, borderWidth: 1.5, borderColor: colors.text, backgroundColor: colors.surface, overflow: 'hidden' }}>
           <View style={{ height: 4, backgroundColor: tone }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8 }}>
-            <Button
-              small
-              variant="ghost"
-              title={`← ${tr('Trò chơi')}`}
-              onPress={() => {
-                setGame(null);
-                bump((n) => n + 1);
-              }}
-            />
-            <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '800', color: colors.text, fontFamily: fonts.display }} numberOfLines={1}>
+            <Text style={{ flex: 1, textAlign: 'left', paddingLeft: 4, fontSize: 16, fontWeight: '800', color: colors.text, fontFamily: fonts.display }} numberOfLines={1}>
               {e.emoji} {tr(e.title)}
             </Text>
             <Text style={{ fontSize: 12, fontWeight: '700', color: colors.text, backgroundColor: tone + '26', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' }}>{best ? `🏆 ${best}` : '🏆 —'}</Text>

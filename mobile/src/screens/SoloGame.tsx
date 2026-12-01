@@ -1,3 +1,4 @@
+import { useBackToClose } from '../backToClose';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
@@ -99,10 +100,12 @@ function chooseConnectFourMove(board: (string | null)[]) {
 
 export function SoloGame({ game, onBack }: { game: SoloGameId; onBack: () => void }) {
   const [resetKey, setResetKey] = useState(0);
+  // Nút Back / mũi tên trên thanh tiêu đề: về danh sách trò chơi
+  useBackToClose(true, onBack);
   return (
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 12 }}>
-        <Row><View style={{ flex: 1 }}><H3>{tr(TITLES[game])} · {tr('Chơi một mình')}</H3></View><Button small variant="ghost" title={tr('← Quay lại')} onPress={onBack} /></Row>
+        <H3>{tr(TITLES[game])} · {tr('Chơi một mình')}</H3>
         {game === 'tictactoe' ? <TicTacToe key={resetKey} /> :
           game === 'rps' ? <RockPaperScissors key={resetKey} /> :
             game === 'quiz' ? <QuickQuiz key={resetKey} /> :

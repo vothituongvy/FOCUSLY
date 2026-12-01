@@ -43,10 +43,10 @@ export function Feedback({
     </Pressable>
   );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 4 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 2, marginTop: 4, maxWidth: '100%' }}>
       {btn(1, '👍', tr('Hữu ích'))}
       {btn(-1, '👎', tr('Chưa tốt'))}
-      {vote !== 0 && <Text style={{ fontSize: 11, color: colors.muted, marginLeft: 4 }}>{tr('Cảm ơn! Brain sẽ học từ đánh giá này.')}</Text>}
+      {vote !== 0 && <Text style={{ flexShrink: 1, minWidth: 0, fontSize: 11, color: colors.muted, marginLeft: 4 }}>{tr('Cảm ơn! Brain sẽ học từ đánh giá này.')}</Text>}
     </View>
   );
 }
