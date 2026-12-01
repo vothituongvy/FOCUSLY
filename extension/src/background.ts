@@ -44,6 +44,8 @@ interface Stored {
 }
 
 const DEFAULT_BLOCK = ['facebook.com', 'youtube.com', 'tiktok.com', 'instagram.com'];
+/** Web FOCUSLY khi extension chưa biết địa chỉ (chưa kết nối từ web) */
+const DEFAULT_WEB = 'https://focusly-nu-sage.vercel.app';
 const ALWAYS_ALLOWED = ['localhost', '127.0.0.1', 'accounts.google.com'];
 const POLL_ALARM = 'focusly-poll';
 const MANUAL_ALARM = 'focusly-manual-end';
@@ -220,7 +222,8 @@ type Msg =
   | { type: 'MANUAL_START'; minutes: number }
   | { type: 'MANUAL_STOP' }
   | { type: 'DISCONNECT' }
-  | { type: 'POLL' };
+  | { type: 'POLL' }
+  | { type: 'GO_FOCUS' };
 
 async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<unknown> {
   const senderOrigin = sender?.origin;
@@ -252,6 +255,30 @@ async function handle(msg: Msg, sender?: chrome.runtime.MessageSender): Promise<
       await chrome.storage.local.remove('focusTabId');
       await apply();
       return { ok: true };
+    case 'GO_FOCUS': {
+      // Nút "Quay lại phiên học" ở trang bị chặn: chuyển về tab FOCUSLY đang mở (không mở trang mới),
+      // không có thì mở trang Tập trung trên web thật (trước đây rơi vào localhost -> lỗi không vào được).
+      const s = await load();
+      const web = (s.webUrl || DEFAULT_WEB).replace(/\/$/, '');
+      const blockedTab = sender?.tab?.id;
+      let target: chrome.tabs.Tab | undefined;
+      if (s.focusTabId !== undefined) target = await chrome.tabs.get(s.focusTabId).catch(() => undefined);
+      if (!target) {
+        const host = hostOf(web);
+        const all = await chrome.tabs.query({});
+        target = all.find((t) => t.id !== blockedTab && t.url && hostOf(t.url) === host);
+      }
+      if (target?.id !== undefined) {
+        await chrome.tabs.update(target.id, { active: true });
+        if (target.windowId !== undefined) await chrome.windows.update(target.windowId, { focused: true });
+        if (blockedTab !== undefined && blockedTab !== target.id) await chrome.tabs.remove(blockedTab).catch(() => undefined);
+      } else if (blockedTab !== undefined) {
+        await chrome.tabs.update(blockedTab, { url: `${web}/focus` });
+      } else {
+        await chrome.tabs.create({ url: `${web}/focus` });
+      }
+      return { ok: true };
+    }
     case 'GET_STATE': {
       const s = await load();
       return { ...effective(s), connected: Boolean(s.token), apiUrl: s.apiUrl, webUrl: s.webUrl, lastError: s.lastError, lastPollAt: s.lastPollAt, attempts: (s.attempts ?? []).length };

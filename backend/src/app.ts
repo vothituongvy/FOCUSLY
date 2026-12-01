@@ -71,9 +71,11 @@ export function createApp() {
   app.use(sanitizeInput);
   app.use(langMiddleware);
   morgan.token('rid', (req) => (req as express.Request & { id?: string }).id ?? '-');
-  app.use(morgan(env.isProd ? ':rid :method :url :status :res[content-length] - :response-time ms' : 'dev', { skip: (req) => req.url === '/health' }));
+  app.use(morgan(env.isProd ? ':rid :method :url :status :res[content-length] - :response-time ms' : 'dev', { skip: (req) => req.url === '/health' || req.url === '/ping' }));
 
   app.get('/', (_req, res) => res.json({ name: 'FOCUSLY API', status: 'ok', docs: '/docs/API.md' }));
+  // Cho dịch vụ giữ máy chủ thức (cron-job.org, UptimeRobot): trả 204, không có nội dung -> không bị báo "output too large"
+  app.get('/ping', (_req, res) => res.status(204).end());
   app.get('/health', (_req, res) => {
     const dbUp = mongoose.connection.readyState === 1;
     res.status(dbUp ? 200 : 503).json({

@@ -10,10 +10,12 @@
     <div id="goal" class="goal"></div>
     <div id="domains" class="chips"></div>
     <hr />
-    <div class="row">
+    <div class="row" id="manual-start-row">
       <input id="minutes" type="number" min="1" max="480" value="25" style="width:72px" /> <span class="muted small">phút</span>
       <button id="manual-start">Chặn ngay</button>
-      <button id="manual-stop" class="secondary" hidden>Dừng chặn thủ công</button>
+    </div>
+    <div class="row" id="manual-stop-row" hidden>
+      <button id="manual-stop" class="secondary">Dừng chặn thủ công</button>
     </div>
     <div id="manual-info" class="muted small"></div>
     <hr />

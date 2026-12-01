@@ -29,6 +29,8 @@ const PATHS = {
   wind: 'M3 8h11a3 3 0 1 0-3-3M3 16h14a3 3 0 1 1-3 3M3 12h17',
   zap: 'M13 2 4 14h7l-1 8 9-12h-7z',
   plus: 'M12 5v14M5 12h14',
+  chevronDown: 'M6 9l6 6 6-6',
+  chevronUp: 'M6 15l6-6 6 6',
   image: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM20 15l-5-5L5 20',
   smile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5',
@@ -88,7 +90,7 @@ try {
 
 const FALLBACK: Partial<Record<string, string>> = {
   home: '⌂', plan: '☰', focus: '◎', cards: '▤', learn: '▤', settings: '⚙', bell: '♪', plus: '+', x: '×', check: '✓',
-  play: '▶', pause: 'Ⅱ', stop: '■', search: '⌕', chevronRight: '›', chevronLeft: '‹', arrowLeft: '←', star: '★',
+  play: '▶', pause: 'Ⅱ', stop: '■', search: '⌕', chevronRight: '›', chevronLeft: '‹', chevronDown: '⌄', chevronUp: '⌃', arrowLeft: '←', star: '★',
   trash: '⌫', edit: '✎', shield: '◈', lock: '⊠', eye: '◉', eyeOff: '◌', sync: '↻', repeat: '↻', calendar: '▦', analytics: '▥', ai: '✦',
   materials: '▭', journal: '▯', history: '↺', coffee: '◡', wind: '≈', zap: 'ϟ', flame: '▲', translate: 'A', clip: '⌇', users: '☺', chat: '✉', help: '?', trophy: '★', room: '▣', school: '▲', library: '▤', target: '◎', volume: '♪', mic: '●',
 };

@@ -34,8 +34,9 @@ async function render() {
     ? `Đã kết nối tài khoản${s.lastPollAt ? ` · cập nhật ${new Date(s.lastPollAt).toLocaleTimeString('vi-VN')}` : ''}`
     : 'Chưa kết nối – mở web FOCUSLY › ảnh đại diện › Focus Shield › bấm "Kết nối extension với tài khoản"';
   $('error').textContent = s.lastError ?? '';
-  $<HTMLButtonElement>('manual-start').hidden = s.manualOn;
-  $<HTMLButtonElement>('manual-stop').hidden = !s.manualOn;
+  // chỉ hiện đúng một nút: chưa chặn -> "Chặn ngay", đang chặn thủ công -> "Dừng chặn thủ công"
+  $('manual-start-row').hidden = s.manualOn;
+  $('manual-stop-row').hidden = !s.manualOn;
   $('manual-info').textContent = s.manualOn ? `Chặn thủ công đến ${new Date(s.manualUntil).toLocaleTimeString('vi-VN')}` : '';
   // open-web removed
 }

@@ -170,7 +170,7 @@ function Chat({ initialMaterial }: { initialMaterial: string | null }) {
   const textMaterials = (materials.data?.items ?? []).filter((m) => m.hasText);
   const suggestions = materialId
     ? [tr('Tóm tắt các ý chính của tài liệu'), tr('Giải thích phần khó hiểu nhất'), tr('Đặt cho tôi 3 câu hỏi kiểm tra')]
-    : [tr('Hôm nay mình học được bao lâu?'), tr('Mình nên học lúc mấy giờ?'), tr('Việc cần làm tiếp theo?'), tr('Cho mình mẹo tập trung')];
+    : [tr('Hôm nay mình học được bao lâu?'), tr('Mình nên học lúc mấy giờ?'), tr('Việc cần làm tiếp theo?'), tr('Cho mình mẹo tập trung'), tr('Focus Shield là gì?'), tr('Làm sao chặn một người?')];
 
   return (
     <div className="grid split-side chat-shell" ref={shellRef}>

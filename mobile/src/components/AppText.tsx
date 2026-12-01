@@ -1,5 +1,5 @@
 import { forwardRef, type ComponentRef } from 'react';
-import { Text as RNText, TextInput as RNTextInput, type TextInputProps, type TextProps } from 'react-native';
+import { Platform, Text as RNText, TextInput as RNTextInput, type TextInputProps, type TextProps } from 'react-native';
 import { colors } from '../theme';
 
 /**
@@ -11,7 +11,17 @@ export const FONT_SCALE_MAX = 1.15;
 
 export const Text = forwardRef<ComponentRef<typeof RNText>, TextProps>(function Text(props, ref) {
   // màu chữ mặc định theo giao diện sáng/tối (Android không tự đổi theo app)
-  return <RNText maxFontSizeMultiplier={FONT_SCALE_MAX} {...props} style={[{ color: colors.text }, props.style]} ref={ref} />;
+  // Android (nhất là Xiaomi/OPPO): kiểu ngắt dòng "highQuality" mặc định đo sai độ rộng chữ đậm -> chữ cuối bị rớt/cắt.
+  // "simple" đo đúng, không ngắt giữa từ.
+  return (
+    <RNText
+      maxFontSizeMultiplier={FONT_SCALE_MAX}
+      {...(Platform.OS === 'android' ? { textBreakStrategy: 'simple' as const, android_hyphenationFrequency: 'none' as const } : null)}
+      {...props}
+      style={[{ color: colors.text }, props.style]}
+      ref={ref}
+    />
+  );
 });
 
 export const TextInput = forwardRef<ComponentRef<typeof RNTextInput>, TextInputProps>(function TextInput(props, ref) {

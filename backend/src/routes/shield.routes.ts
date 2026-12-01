@@ -48,13 +48,15 @@ async function computeState(userId: string) {
   const tz = safeTimeZone(user.profile?.timezone);
   const session = await getActiveSession(userId);
   const sessionActive = Boolean(session && session.shieldEnabled && session.status === 'active');
+  // Phiên nghiêm ngặt: giữ khoá tab cả lúc tạm dừng và giờ nghỉ (giờ nghỉ chỉ được xem trang khác TRONG FOCUSLY)
+  const strictHold = Boolean(session && session.shieldEnabled && session.strict && ['active', 'paused', 'on_break'].includes(session.status));
   const scheduleActive = isWithinSchedule(new Date(), tz, (user.shield?.schedule ?? []) as never);
   return {
-    active: sessionActive || scheduleActive,
-    reason: sessionActive ? 'session' : scheduleActive ? 'schedule' : null,
+    active: sessionActive || strictHold || scheduleActive,
+    reason: sessionActive || strictHold ? 'session' : scheduleActive ? 'schedule' : null,
     blockList: user.shield?.blockList ?? [],
     allowList: user.shield?.allowList ?? [],
-    strict: Boolean(sessionActive && session?.strict),
+    strict: strictHold,
     hideDistractions: user.shield?.hideDistractions ?? true,
     session: session
       ? {

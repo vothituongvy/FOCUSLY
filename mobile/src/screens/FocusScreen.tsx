@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, Modal, Pressable, ScrollView, StatusBar, Switch, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRoute, type RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useRoute, type RouteProp } from '@react-navigation/native';
+import { takeLeftFocus } from '../focusLeave';
+import { showLocalNotification } from '../native';
 import { useAuth } from '../store/auth';
 import { useData } from '../store/data';
 import { useSession } from '../store/session';
@@ -30,6 +32,8 @@ const LEVELS: { id: Level; name: string; line: string; icon: IconName }[] = [
 const LEVEL_TINT = { off: tints.sky, shield: tints.mint, strict: tints.lilac };
 const RULES: { text: string; levels: Level[] }[] = [
   { text: tr('Màn hình tối giản, ghi lại mỗi lần bạn rời app'), levels: ['shield', 'strict'] },
+  { text: tr('Vẫn chuyển tab hoặc sang app khác được, nhưng FOCUSLY sẽ hỏi lại và nhắc bạn quay lại'), levels: ['shield'] },
+  { text: tr('Đang học: không chuyển tab, không mở app khác. Giờ nghỉ: xem mục khác trong FOCUSLY được (cần xác nhận)'), levels: ['strict'] },
   { text: tr('Máy tính có tiện ích FOCUSLY sẽ chặn trang gây xao nhãng'), levels: ['shield', 'strict'] },
   { text: tr('Ghim FOCUSLY lên màn hình, không mở được app khác'), levels: ['strict'] },
   { text: tr('Đồng hồ dừng khi bạn rời app, chỉ tính lúc bạn thật sự học'), levels: ['strict'] },
@@ -271,16 +275,36 @@ function Running({ session }: { session: FocusSession }) {
     else if (session.status === 'active' && session.mode === 'custom') setShowEnd(true);
   }, [info.done, session.status, session.segments.length, session.mode, session.goal, takeBreak, resume]);
 
+  // Quay lại màn tập trung sau khi sang tab khác trong app (Focus Shield) -> ghi một lần rời phiên
+  useFocusEffect(
+    useCallback(() => {
+      const left = takeLeftFocus();
+      if (!left || !session.shieldEnabled || session.status !== 'active') return;
+      const secs = Math.round((Date.now() - left) / 1000);
+      if (secs >= 10) void appLeave(new Date(left + offsetMs), new Date(Date.now() + offsetMs));
+    }, [session.shieldEnabled, session.status, appLeave, offsetMs]),
+  );
+
   // Focus Shield: phát hiện rời ứng dụng
   useEffect(() => {
     if (!session.shieldEnabled) return;
     let pauseTimer: ReturnType<typeof setTimeout> | null = null;
+    let remindTimer: ReturnType<typeof setTimeout> | null = null;
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'background' && session.status === 'active') {
         const left = Date.now();
         leftAt.current = left;
         // Phiên nghiêm ngặt: đồng hồ trung thực – rời app quá 2 giây là dừng, tính lùi về lúc rời đi
         if (session.strict) pauseTimer = setTimeout(() => void pause(new Date(left + offsetMs)), 2000);
+        // vẫn cho dùng app khác, nhưng nhắc quay lại (giống Messenger báo tin)
+        remindTimer = setTimeout(
+          () => showLocalNotification(tr('Bạn đang trong phiên tập trung 🎯'), tr('Quay lại FOCUSLY để học tiếp: {0}', session.goal), { link: '/focus', tag: 'focus-reminder' }),
+          8000,
+        );
+      }
+      if (state === 'active' && remindTimer) {
+        clearTimeout(remindTimer);
+        remindTimer = null;
       }
       if (state === 'active' && leftAt.current) {
         if (pauseTimer) clearTimeout(pauseTimer);
@@ -307,8 +331,9 @@ function Running({ session }: { session: FocusSession }) {
     return () => {
       sub.remove();
       if (pauseTimer) clearTimeout(pauseTimer);
+      if (remindTimer) clearTimeout(remindTimer);
     };
-  }, [session.shieldEnabled, session.status, session.strict, appLeave, pause, resume, offsetMs]);
+  }, [session.shieldEnabled, session.status, session.strict, session.goal, appLeave, pause, resume, offsetMs]);
 
   // Phiên nghiêm ngặt: giữ màn hình được ghim (kể cả khi mở lại app giữa phiên)
   const [pinned, setPinned] = useState<boolean | null>(null);
@@ -376,7 +401,9 @@ function Running({ session }: { session: FocusSession }) {
         {session.strict && (
           <Text style={{ color: mutedC, fontSize: 12, textAlign: 'center', paddingHorizontal: 24 }}>
             {pinned
-              ? tr('Phiên nghiêm ngặt: FOCUSLY đang được ghim. Rời app thì đồng hồ dừng.')
+              ? session.status === 'on_break'
+                ? tr('Giờ nghỉ: bạn được xem các mục khác trong FOCUSLY (cần xác nhận), nhưng app vẫn được ghim.')
+                : tr('Phiên nghiêm ngặt: FOCUSLY đang được ghim. Rời app thì đồng hồ dừng.')
               : tr('Phiên nghiêm ngặt: rời app thì đồng hồ dừng. Bật "Ghim ứng dụng" trong Cài đặt Android để khoá màn hình.')}
           </Text>
         )}

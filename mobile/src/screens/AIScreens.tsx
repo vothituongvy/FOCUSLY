@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
+import { copyText } from '../media';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -22,7 +23,8 @@ const plain = (t: string) => t.replace(/\*\*/g, '').replace(/^#+\s/gm, '').repla
 function RichText({ text }: { text: string }) {
   const parts = plain(text).split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
   return (
-    <Text selectable style={{ color: colors.text, lineHeight: 21 }}>
+    // không dùng `selectable`: trên nhiều máy Android chữ chọn được bị cắt mất dòng/chữ cuối (sao chép: giữ lâu tin nhắn)
+    <Text style={{ color: colors.text, lineHeight: 22 }}>
       {parts.map((p, i) => {
         const m = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(p);
         return m ? (
@@ -48,6 +50,7 @@ export function AIChatScreen({ route }: { route: { params?: { materialId?: strin
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
 
   const toEnd = () => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 120);
@@ -138,7 +141,7 @@ export function AIChatScreen({ route }: { route: { params?: { materialId?: strin
 
   const suggestions = material
     ? [tr('Tóm tắt ý chính'), tr('Giải thích phần khó nhất'), tr('Hỏi tôi 3 câu kiểm tra')]
-    : [tr('Hôm nay mình học được bao lâu?'), tr('Mình nên học lúc mấy giờ?'), tr('Việc cần làm tiếp theo?'), tr('Cho mình mẹo tập trung')];
+    : [tr('Hôm nay mình học được bao lâu?'), tr('Mình nên học lúc mấy giờ?'), tr('Việc cần làm tiếp theo?'), tr('Cho mình mẹo tập trung'), tr('Focus Shield là gì?'), tr('Làm sao chặn một người?')];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['bottom']}>
@@ -165,8 +168,16 @@ export function AIChatScreen({ route }: { route: { params?: { materialId?: strin
             </View>
           )}
           {conv?.messages?.map((m, i) => (
-            <View
+            <Pressable
               key={i}
+              onLongPress={() => {
+                if (!m.content) return;
+                copyText(m.content);
+                setError('');
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1800);
+              }}
+              delayLongPress={350}
               style={{
                 alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                 maxWidth: '88%',
@@ -181,12 +192,12 @@ export function AIChatScreen({ route }: { route: { params?: { materialId?: strin
               {m.role === 'assistant' ? (
                 <RichText text={m.content} />
               ) : m.content.startsWith('📎 ') && m.attachments?.length ? null : m.content ? (
-                <Text selectable style={{ color: m.role === 'user' ? colors.onMarker : colors.text, lineHeight: 21 }}>{m.content}</Text>
+                <Text style={{ color: m.role === 'user' ? colors.onMarker : colors.text, lineHeight: 22 }}>{m.content}</Text>
               ) : null}
               {m.role === 'assistant' && !!conv?.id && (
                 <Feedback kind="answer" origin={m.origin || 'brain'} text={conv.messages?.[i - 1]?.content} initial={m.vote ?? 0} conversationId={conv.id} index={i} />
               )}
-            </View>
+            </Pressable>
           ))}
           {busy && (
             <Row>
@@ -195,6 +206,7 @@ export function AIChatScreen({ route }: { route: { params?: { materialId?: strin
             </Row>
           )}
           {!!error && <Text style={s.error}>{error}</Text>}
+          {copied && <Muted style={{ textAlign: 'center' }}>{tr('Đã sao chép')}</Muted>}
         </ScrollView>
         {files.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 10, paddingTop: 8, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border }}>

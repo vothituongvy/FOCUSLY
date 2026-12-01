@@ -53,6 +53,7 @@ export type AppStackParams = {
   ClassDetail: { classId: string };
   Chats: undefined;
   Feedback: undefined;
+  Games: undefined;
   AdminHome: undefined;
   AdminFeedback: undefined;
   AdminUsers: undefined;

@@ -239,7 +239,7 @@ const assignQids = (data: any) => {
 
 /* ---------------- Recurring tasks ---------------- */
 
-function addInterval(d: Date, freq: string, interval: number, daysOfWeek: number[]): Date {
+export function addInterval(d: Date, freq: string, interval: number, daysOfWeek: number[]): Date {
   const n = new Date(d);
   if (freq === 'daily') n.setDate(n.getDate() + interval);
   else if (freq === 'monthly') n.setMonth(n.getMonth() + interval);
@@ -254,6 +254,23 @@ function addInterval(d: Date, freq: string, interval: number, daysOfWeek: number
     }
     n.setDate(n.getDate() + 7 * interval);
   }
+  return n;
+}
+
+/**
+ * Lần nhắc kế tiếp của nhiệm vụ lặp lại: bước từ giờ nhắc cũ theo chu kỳ (giữ nguyên giờ trong ngày)
+ * cho tới khi sau `after`. Trả null nếu đã quá ngày kết thúc lặp lại.
+ */
+export function nextReminder(
+  remindAt: Date,
+  r: { freq?: string | null; interval?: number | null; daysOfWeek?: number[] | null; until?: Date | null },
+  after: Date,
+): Date | null {
+  if (!r?.freq || r.freq === 'none') return null;
+  let n = new Date(remindAt);
+  for (let i = 0; i < 4000 && n.getTime() <= after.getTime(); i++) n = addInterval(n, r.freq, r.interval ?? 1, r.daysOfWeek ?? []);
+  if (n.getTime() <= after.getTime()) return null;
+  if (r.until && n.getTime() > new Date(r.until).getTime() + 24 * 3600_000) return null;
   return n;
 }
 
@@ -288,7 +305,14 @@ async function spawnNextOccurrence(userId: string, task: any) {
     status: 'todo',
     scheduledDate: task.scheduledDate ? new Date(task.scheduledDate.getTime() + shift) : null,
     deadline: task.deadline ? new Date(task.deadline.getTime() + shift) : null,
-    remindAt: task.remindAt ? new Date(task.remindAt.getTime() + shift) : null,
+    // giờ nhắc: cùng giờ trong ngày, vào ngày của lần kế tiếp (không nhắc lại lần đã qua; trừ hao múi giờ 14 tiếng)
+    remindAt: task.remindAt
+      ? nextReminder(
+          task.remindAt,
+          r,
+          new Date(Math.max(Date.now(), task.scheduledDate ? task.scheduledDate.getTime() + shift - 14 * 3600_000 : 0) - 1),
+        )
+      : null,
     recurrence: r,
     recurrenceParent: parentId,
   });

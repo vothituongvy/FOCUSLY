@@ -26,3 +26,6 @@ hr { border: none; border-top: 1px solid #e4e7f0; margin: 10px 0; }
 .blocked .goal { font-size: 18px; }
 .breathe-circle { width: 150px; height: 150px; border-radius: 50%; background: #ffd94a; color: #16203a; font-weight: 700; display: grid; place-items: center; margin: 18px 0; animation: breathe 8s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(.8); } 50% { transform: scale(1.1); } }
+
+/* thuộc tính hidden phải thắng display của button (trước đây 2 nút cùng hiện) */
+[hidden] { display: none !important; }

@@ -213,9 +213,17 @@ export function TaskEditScreen({ route, navigation }: NativeStackScreenProps<App
   const save = async () => {
     if (!title.trim()) return setError(tr('Nhập tên nhiệm vụ'));
     if (remindOn && !/^([01]\d|2[0-3]):[0-5]\d$/.test(remindTime)) return setError(tr('Giờ nhắc cần có dạng HH:MM, ví dụ 19:30.'));
-    const remindAt = remindOn ? new Date(`${scheduled || isoDay(new Date())}T${remindTime}:00`).toISOString() : null;
+    let remindAt = remindOn ? new Date(`${scheduled || isoDay(new Date())}T${remindTime}:00`).toISOString() : null;
     if (remindAt && new Date(remindAt).getTime() < Date.now() - 60_000 && !(task?.remindAt === remindAt)) {
-      return setError(tr('Giờ nhắc đã qua. Chọn ngày hoặc giờ khác.'));
+      if (freq === 'none') return setError(tr('Giờ nhắc đã qua. Chọn ngày hoặc giờ khác.'));
+      // lặp lại: giờ hôm nay đã qua -> bắt đầu nhắc từ lần kế tiếp
+      const d = new Date(remindAt);
+      while (d.getTime() < Date.now()) {
+        if (freq === 'daily') d.setDate(d.getDate() + 1);
+        else if (freq === 'weekly') d.setDate(d.getDate() + 7);
+        else d.setMonth(d.getMonth() + 1);
+      }
+      remindAt = d.toISOString();
     }
     const data = {
       title: title.trim(),
@@ -311,7 +319,9 @@ export function TaskEditScreen({ route, navigation }: NativeStackScreenProps<App
             </Chips>
             <Field label={tr('Giờ khác (HH:MM)')} value={remindTime} onChangeText={setRemindTime} maxLength={5} keyboardType="numbers-and-punctuation" />
             <Muted style={{ fontSize: 12 }}>
-              {tr('Sẽ nhắc lúc {0}, {1}.', remindTime, (scheduled ? keyToDate(scheduled) : new Date()).toLocaleDateString(LOCALE, { weekday: 'long', day: '2-digit', month: '2-digit' }))}
+              {freq === 'none'
+                ? tr('Sẽ nhắc lúc {0}, {1}.', remindTime, (scheduled ? keyToDate(scheduled) : new Date()).toLocaleDateString(LOCALE, { weekday: 'long', day: '2-digit', month: '2-digit' }))
+                : tr('Sẽ nhắc lúc {0} {1} – kể cả khi hôm trước chưa làm xong.', remindTime, freq === 'daily' ? tr('mỗi ngày') : freq === 'weekly' ? tr('mỗi tuần') : tr('mỗi tháng'))}
             </Muted>
           </>
         )}

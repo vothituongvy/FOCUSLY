@@ -6,6 +6,7 @@
  * Không bịa: nếu không tìm thấy thì nói rõ và gợi ý cách thêm tài liệu.
  */
 import { CardModel, MaterialModel, MaterialNoteModel } from '../../models/Learn';
+import { helpAnswer, helpContext } from './appGuide';
 import { FocusSessionModel } from '../../models/FocusSession';
 import { TaskModel } from '../../models/Learning';
 import { UserModel } from '../../models/User';
@@ -111,6 +112,12 @@ export async function answer(
     return `Đã lưu **${a.title}** vào Tài liệu (${Math.round(a.text.length / 1000)}k ký tự). Giờ bạn có thể mở tài liệu này để **tóm tắt**, **tạo flashcard** hoặc **tạo 10 câu hỏi** – và hỏi mình bất cứ điều gì trong bài.`;
   }
 
+  /* ---------- hỏi cách dùng FOCUSLY (chức năng, ở đâu, làm sao…) ---------- */
+  {
+    const help = helpAnswer(message, vi);
+    if (help) return help;
+  }
+
   /* ---------- chào hỏi / giới thiệu ---------- */
   if (!intentsOnly && (has(q, /^(xin chao|chao|hello|hi|hey|alo)\b/) || has(q, /(ban la ai|ban lam duoc gi|giup duoc gi|what can you do)/))) {
     return [
@@ -122,6 +129,7 @@ export async function answer(
       '- Câu hỏi kiến thức: "Quang hợp là gì?", "Giải thích định luật Newton" – mình tìm trong tài liệu của bạn, không có thì tra Wikipedia',
       '- "Lưu bài Quang hợp" – lưu bài Wikipedia thành tài liệu để tạo flashcard, câu hỏi',
       '- Khi đang mở một tài liệu: "Tóm tắt ý chính", "Hỏi tôi 3 câu kiểm tra"',
+      '- Cách dùng FOCUSLY: "Focus Shield là gì?", "Làm sao chặn một người?", "Cách tạo phòng học chung?", "Bật chế độ tối ở đâu?"',
     ].join('\n');
   }
 
@@ -359,6 +367,8 @@ async function libraryAnswer(message: string, concept: string | null): Promise<s
  */
 export async function contextFor(userId: string, message: string): Promise<string> {
   const parts: string[] = [];
+  const help = helpContext(message, isVietnamese(message) || !/^[\x00-\x7f]*$/.test(message));
+  if (help) parts.push('HƯỚNG DẪN SỬ DỤNG FOCUSLY (dùng để hướng dẫn người học cách dùng app; nói đúng tên nút/mục như trong hướng dẫn):\n' + help);
   const docs = await knowledge(userId, null).catch(() => [] as Doc[]);
   const own = docs.length ? bm25(docs, message).filter((h) => h.score >= 1.2).slice(0, 5) : [];
   if (own.length) parts.push('TÀI LIỆU CỦA NGƯỜI HỌC:\n' + own.map((h) => `- [${h.doc.source}] ${h.doc.text}`).join('\n'));

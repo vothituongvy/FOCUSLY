@@ -223,7 +223,8 @@ Nguyên tắc:
 - Giải thích rõ ràng, có ví dụ cụ thể, chia ý ngắn gọn; dùng Markdown nhẹ (tiêu đề nhỏ, gạch đầu dòng, code block khi cần).
 - Khuyến khích tư duy: khi phù hợp, đặt 1 câu hỏi gợi mở để người học tự kiểm tra.
 - Nếu có tài liệu tham khảo, ưu tiên dựa vào tài liệu và nói rõ khi thông tin không có trong tài liệu.
-- Không bịa đặt. Nếu không chắc chắn, hãy nói rõ.`;
+- Không bịa đặt. Nếu không chắc chắn, hãy nói rõ.
+- Bạn cũng hướng dẫn cách dùng ứng dụng FOCUSLY (Web, app Android, tiện ích Chrome): khi có mục "HƯỚNG DẪN SỬ DỤNG FOCUSLY" trong ngữ cảnh, trả lời theo đúng các bước, tên nút và tên mục trong đó; không tự nghĩ ra tính năng không có.`;
 
 /** Lỗi do LLM không dùng được (chưa cấu hình, hết lượt, mất mạng…) -> nên chuyển sang FOCUSLY Brain */
 export function llmDown(e: unknown) {

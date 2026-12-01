@@ -1,0 +1,632 @@
+{
+ "vi": [
+  {
+   "id": "bat-dau",
+   "title": "Bắt đầu trong 3 bước",
+   "intro": "Lần đầu dùng FOCUSLY, chỉ cần làm theo thứ tự này. Mất khoảng 5 phút.",
+   "points": [],
+   "steps": [
+    "Vào Kế hoạch, thêm môn học (VD: Tiếng Anh) rồi thêm một nhiệm vụ cụ thể (VD: Ôn từ vựng Unit 5, 30 phút).",
+    "Vào Tập trung, chọn môn và nhiệm vụ vừa tạo, chọn thời gian, mức bảo vệ, viết mục tiêu của phiên rồi bấm Bắt đầu phiên học.",
+    "Học xong bấm Kết thúc, tự đánh giá mức tập trung và ghi lại điều vừa học. Kết quả hiện ngay ở trang Hôm nay."
+   ],
+   "tip": "Mục tiêu phiên càng cụ thể càng dễ đạt: “Làm xong 20 câu chương 3” tốt hơn “Học Toán”.",
+   "link": {
+    "href": "/plan",
+    "label": "Mở Kế hoạch"
+   }
+  },
+  {
+   "id": "hom-nay",
+   "title": "Hôm nay, chuỗi ngày học & nhiệm vụ",
+   "intro": "Trang đầu tiên mỗi ngày: hôm nay đã học bao lâu, việc gì nên làm tiếp và chuỗi ngày học của bạn.",
+   "points": [
+    "Thước thời gian tô vàng những khoảng bạn đã tập trung; các con số cho biết thời gian học, nhiệm vụ đã xong, số lần phân tâm.",
+    "Chuỗi ngày học: học ít nhất 10 phút mỗi ngày để chuỗi tăng lên. Hôm nay chưa học thì chuỗi chưa đứt.",
+    "Thẻ đóng băng ❄: mỗi 7 ngày liên tiếp được tặng 1 thẻ (giữ tối đa 2). Lỡ một ngày, thẻ tự dùng để giữ chuỗi.",
+    "3 nhiệm vụ mỗi ngày (tập trung, ôn thẻ, làm quiz/nhiệm vụ) cho XP; xong cả 3 được thưởng thêm. XP tích luỹ để lên cấp.",
+    "“Việc tiếp theo” gợi ý nhiệm vụ sắp đến hạn; “Bảy ngày qua” cho thấy ngày nào đạt mục tiêu."
+   ],
+   "link": {
+    "href": "/dashboard",
+    "label": "Mở Hôm nay"
+   }
+  },
+  {
+   "id": "ke-hoach",
+   "title": "Kế hoạch & lịch nhắc học",
+   "intro": "Sắp xếp việc học theo bốn lớp: Môn học → Chủ đề/khoá học → Mục tiêu → Nhiệm vụ.",
+   "points": [
+    "Nhiệm vụ là việc cụ thể sẽ làm trong một phiên: thời lượng dự kiến, hạn hoàn thành, mức ưu tiên.",
+    "Đặt “Nhắc tôi học” để nhận thông báo đúng giờ trên điện thoại và web.",
+    "Nhiệm vụ lặp lại (hằng ngày, hằng tuần…) tự tạo lần kế tiếp khi bạn hoàn thành.",
+    "Xem dạng lịch tháng để thấy ngày học, ngày có nhắc và hạn chót; bấm vào một ngày để thêm nhiệm vụ."
+   ],
+   "tip": "Chia nhỏ việc lớn thành nhiệm vụ 25–50 phút. Việc nhỏ dễ bắt đầu hơn.",
+   "link": {
+    "href": "/plan",
+    "label": "Mở Kế hoạch"
+   }
+  },
+  {
+   "id": "tap-trung",
+   "title": "Phiên tập trung",
+   "intro": "Nơi bạn thật sự học. Đồng hồ chạy theo giờ máy chủ, nên đóng tab hay mất mạng cũng không mất phiên.",
+   "points": [
+    "Pomodoro: học 25 phút, nghỉ 5 phút, sau vài vòng nghỉ dài. Tuỳ chỉnh: tự đặt số phút. Tự do: đồng hồ đếm lên.",
+    "Trong phiên có thể Tạm dừng, Nghỉ, và bấm “Tôi đang bị phân tâm” để ghi lại lý do.",
+    "Quick Reset: bài hít thở ngắn khi mất tập trung, rồi nhắc lại mục tiêu để quay về.",
+    "Dịch Anh ⇄ Việt: tra từ (có phiên âm, nghĩa, ví dụ), dịch câu ngay trong phiên.",
+    "Kết thúc phiên: tự đánh giá, đánh dấu nhiệm vụ xong và viết lại điều vừa học (Active Recall).",
+    "Bỏ dở phiên giữa chừng thì “bạn đồng hành” (nếu bạn đã chọn) sẽ nhận thông báo để động viên bạn quay lại."
+   ],
+   "link": {
+    "href": "/focus",
+    "label": "Bắt đầu học"
+   }
+  },
+  {
+   "id": "muc-bao-ve",
+   "title": "Ba mức bảo vệ khỏi xao nhãng",
+   "intro": "Chọn khi bắt đầu phiên. Mức càng cao càng khó bỏ dở.",
+   "points": [
+    "Không chặn: học bình thường, không giới hạn gì.",
+    "Focus Shield: chặn các trang trong danh sách chặn (mạng xã hội, video…) và nhắc khi bạn rời trang học.",
+    "Nghiêm ngặt: chỉ mở được FOCUSLY và các trang bạn cho phép; chuyển tab sẽ bị kéo về; muốn kết thúc sớm phải giữ nút 3 giây.",
+    "Trên điện thoại Android, phiên nghiêm ngặt ghim FOCUSLY lên màn hình để không mở được app khác.",
+    "Focus Shield: vẫn chuyển tab trong FOCUSLY hoặc sang app/trang khác được, nhưng app hỏi lại trước, ghi lại lần rời phiên và gửi thông báo nhắc bạn quay lại.",
+    "Nghiêm ngặt: đang học thì không rời màn tập trung. Tới giờ nghỉ được xem các mục khác trong FOCUSLY (bấm xác nhận) nhưng vẫn không mở được app hay trang web khác."
+   ],
+   "tip": "Chặn trang trên máy tính cần tiện ích FOCUSLY (xem mục Tiện ích trình duyệt FOCUSLY bên dưới). Sửa danh sách chặn và cho phép trong Ảnh đại diện → Focus Shield.",
+   "link": {
+    "href": "/settings?tab=shield",
+    "label": "Cài đặt Focus Shield"
+   }
+  },
+  {
+   "id": "on-tap",
+   "title": "Flashcard & bộ câu hỏi",
+   "intro": "Đo xem bạn nhớ được bao nhiêu, không chỉ đo thời gian ngồi học.",
+   "points": [
+    "Flashcard dùng lặp lại ngắt quãng: thẻ hay quên quay lại sớm, thẻ đã thuộc thì giãn ra. Tự trả lời trước, lật thẻ rồi chọn Quên / Khó / Nhớ / Dễ.",
+    "Bộ câu hỏi có trắc nghiệm 1 đáp án, nhiều đáp án đúng, đúng/sai và trả lời ngắn. Câu sai có thể chuyển thành flashcard bằng một nút.",
+    "“Tạo từ file”: tải Word, Excel, PDF, TXT – file soạn sẵn thì nhập thẳng, file bài giảng thì AI soạn câu hỏi/thẻ. Bạn xem lại trước khi lưu.",
+    "Chuyển từ app khác: dán văn bản xuất từ Quizlet, hoặc chọn file bộ thẻ Anki (.apkg).",
+    "Nghe đọc mặt trước/mặt sau, bật “Tự đọc mặt trước”; với từ tiếng Anh có nút Luyện phát âm – đọc to và nhận điểm.",
+    "“Brain dự báo thẻ sắp quên” cho biết % khả năng còn nhớ từng thẻ để ôn đúng lúc.",
+    "Trên app điện thoại, ôn thẻ được cả khi mất mạng; kết quả tự đồng bộ khi có mạng."
+   ],
+   "link": {
+    "href": "/learn",
+    "label": "Mở Ôn tập"
+   }
+  },
+  {
+   "id": "tro-choi",
+   "title": "Trò chơi ôn bài",
+   "intro": "Ôn flashcard bằng trò chơi ngắn 1–2 phút – hợp để chơi trong giờ nghỉ. Dùng chính thẻ của bạn (chưa đủ 6 thẻ thì dùng bộ mẫu).",
+   "points": [
+    "Ghép cặp: ghép mặt trước với mặt sau của 6 thẻ càng nhanh càng tốt; mỗi lần ghép sai cộng thêm 2 giây.",
+    "Đúng hay sai: trong 60 giây, xem một thẻ và một đáp án rồi chọn Đúng hoặc Sai; đúng 3 câu liên tiếp thì điểm được nhân lên.",
+    "Lật thẻ trí nhớ (vừa): 16 thẻ úp, lật 2 thẻ mỗi lượt, nhớ vị trí để ghép mặt trước với mặt sau bằng ít lượt nhất.",
+    "Mưa từ (khó): thẻ rơi từ trên xuống, chọn đúng nghĩa trong 4 đáp án trước khi chạm đáy; cứ 5 thẻ đúng lên 1 cấp và rơi nhanh hơn; có 3 mạng.",
+    "Gõ đáp án (khó nhất): không có lựa chọn, tự gõ mặt sau trong 90 giây; thiếu dấu hay sai 1 chữ vẫn được nửa điểm; mỗi chữ gợi ý trừ 5 điểm.",
+    "Chọn bộ thẻ muốn chơi hoặc chơi với tất cả bộ thẻ; kỷ lục của bạn được lưu lại."
+   ],
+   "tip": "Trên web có thể chơi Đúng hay sai bằng bàn phím: ← là Sai, → là Đúng.",
+   "link": {
+    "href": "/games",
+    "label": "Chơi ngay"
+   }
+  },
+  {
+   "id": "on-thi",
+   "title": "Ôn thi",
+   "intro": "Có kỳ thi sắp tới? Nhập ngày thi và các chủ đề – FOCUSLY lập lịch ôn từng ngày cho bạn.",
+   "points": [],
+   "steps": [
+    "Vào Ôn thi → Thêm kỳ thi: nhập tên, ngày thi, môn học, bộ flashcard liên quan và số phút tối đa mỗi ngày.",
+    "Thêm chủ đề cần ôn kèm số phút, hoặc bấm “AI gợi ý chủ đề” (có thể gợi ý từ một tài liệu).",
+    "Xem lịch ôn từng ngày: chủ đề mới, ôn lại chủ đề cũ, thẻ sắp quên, và ngày cuối dành cho đề thử + ôn tổng.",
+    "Bấm “Đưa 7 ngày tới vào lịch” để tạo nhiệm vụ có nhắc giờ trong Kế hoạch. Bấm lại sẽ cập nhật, không tạo trùng.",
+    "Đánh dấu chủ đề đã nắm chắc. Phút bạn học thật cho môn đó được tự trừ vào kế hoạch, lịch sẽ tự chia lại."
+   ],
+   "tip": "Nếu thấy cảnh báo “Quá tải”, hãy tăng số phút mỗi ngày hoặc bớt chủ đề ít quan trọng.",
+   "link": {
+    "href": "/exams",
+    "label": "Mở Ôn thi"
+   }
+  },
+  {
+   "id": "tai-lieu",
+   "title": "Tài liệu",
+   "intro": "Lưu mọi thứ cần học ở một chỗ và đọc ngay trên FOCUSLY.",
+   "points": [
+    "Tải lên PDF, ảnh, Word, Excel, TXT/MD, thêm đường link hoặc viết ghi chú văn bản.",
+    "Word/Excel xem được ở tab “Bản gốc” (giữ nguyên hình ảnh, bảng); tab “Chế độ đọc & ghi chú” để ghi chú theo đoạn.",
+    "Đọc PDF ngay trong trang, lưu tiến độ đọc và đánh dấu tài liệu quan trọng.",
+    "Ô tìm kiếm tìm cả trong nội dung PDF và văn bản. Từ một tài liệu có thể tóm tắt, tạo flashcard hoặc câu hỏi bằng AI."
+   ],
+   "link": {
+    "href": "/materials",
+    "label": "Mở Tài liệu"
+   }
+  },
+  {
+   "id": "ai",
+   "title": "Trợ lý AI",
+   "intro": "Hỏi bất cứ điều gì về bài đang học. AI chỉ gợi ý, bạn luôn được sửa hoặc bỏ qua.",
+   "points": [
+    "Hỏi đáp, giải thích khái niệm bằng ví dụ dễ hiểu; hỏi về số liệu của chính bạn: “Hôm nay mình học bao lâu?”, “Thẻ nào sắp quên?”.",
+    "Gửi kèm ảnh (bài tập chụp, sơ đồ, có thể dán thẳng ảnh) hoặc file PDF/Word/Excel để AI đọc và trả lời.",
+    "Chọn ngữ cảnh là một tài liệu để hỏi riêng về nó: tóm tắt, giải thích đoạn khó, đặt câu hỏi kiểm tra.",
+    "Tra từ điển Anh–Việt: “nghĩa của từ resilient”; tra Wikipedia và “lưu bài Quang hợp” để lưu thành tài liệu.",
+    "Bấm 👍/👎 dưới câu trả lời và câu hỏi do AI tạo – AI học theo để hợp với bạn hơn.",
+    "Tab “Gợi ý & kế hoạch học”: dự báo khung giờ bạn tập trung tốt nhất và gợi ý kế hoạch 7 ngày."
+   ],
+   "tip": "AI có thể sai. Với kiến thức quan trọng, hãy đối chiếu lại với sách hoặc tài liệu của bạn.",
+   "link": {
+    "href": "/ai",
+    "label": "Mở Trợ lý AI"
+   }
+  },
+  {
+   "id": "ban-be",
+   "title": "Bạn bè & bảng xếp hạng",
+   "intro": "Học cùng bạn bè giúp giữ thói quen: so phút tập trung mỗi tuần và nhắc nhau khi bỏ cuộc.",
+   "points": [
+    "Vào Bạn bè & xếp hạng, gửi mã kết bạn 6 ký tự của bạn cho người khác, hoặc nhập mã của họ để kết bạn.",
+    "Bảng xếp hạng tính phút tập trung từ thứ Hai, kèm chuỗi ngày học và ai đang học.",
+    "Bật “Bạn đồng hành” cho một người bạn: người đó nhận thông báo khi bạn bỏ dở phiên học.",
+    "Bấm “Động viên” để gửi nhanh một câu khích lệ, hoặc “Nhắn tin” để trò chuyện."
+   ],
+   "link": {
+    "href": "/friends",
+    "label": "Mở Bạn bè"
+   }
+  },
+  {
+   "id": "tin-nhan",
+   "title": "Tin nhắn & nhóm học",
+   "intro": "Nhắn riêng với bạn bè hoặc lập nhóm học – không làm phiền khi bạn đang tập trung.",
+   "points": [
+    "Nhắn 1-1 với người đã là bạn bè; tin đến ngay trên mọi thiết bị, có số tin chưa đọc và “Đã xem”.",
+    "Tạo nhóm học (tối đa 50 người): người tạo là quản trị, đổi được tên nhóm, thêm hoặc xoá thành viên; ai cũng có thể rời nhóm.",
+    "Khi bạn đang trong phiên tập trung, tin nhắn vẫn tới nhưng không gửi thông báo đẩy – hết phiên mở app là thấy.",
+    "Tắt thông báo riêng cho một cuộc trò chuyện bằng nút bánh răng; chỉnh chung ở Cài đặt → Thông báo.",
+    "Gửi ảnh bằng nút ảnh (web còn dán được ảnh bằng Ctrl+V) và biểu tượng cảm xúc bằng nút 😊. Tin chỉ có icon sẽ hiện to.",
+    "Giữ tay lên một tin (app) hoặc bấm nút ⋯ cạnh tin (web) để: chuyển tiếp, sao chép, lưu ảnh vào máy, chia sẻ sang ứng dụng khác, xoá ở phía tôi, hoặc thu hồi tin của mình (xoá cả 2 phía).",
+    "Chặn một người: Tuỳ chọn trò chuyện → Chặn, hoặc nút Chặn ở trang Bạn bè. Hai người không nhắn tin, không kết bạn với nhau được nữa; bỏ chặn ở mục Đã chặn cuối trang Bạn bè.",
+    "Bong bóng chat (Android): khi đang ở ngoài app mà có tin nhắn, ảnh đại diện người nhắn nổi trên màn hình như Messenger. Bật ở Cài đặt thông báo → Bong bóng chat nổi.",
+    "Tin gửi lỗi do mạng có thể chạm để gửi lại."
+   ],
+   "link": {
+    "href": "/messages",
+    "label": "Mở Tin nhắn"
+   }
+  },
+  {
+   "id": "phong-hoc",
+   "title": "Phòng học chung",
+   "intro": "Cả phòng chạy chung một đồng hồ Pomodoro: cùng tập trung, cùng nghỉ.",
+   "points": [],
+   "steps": [
+    "Vào Phòng học chung → Tạo phòng (đặt tên, số phút tập trung/nghỉ), hoặc nhập mã phòng bạn bè gửi.",
+    "Gửi mã phòng hoặc link mời; có thể mời trực tiếp bạn bè bằng thông báo.",
+    "Bấm “Bắt đầu cùng cả phòng”: mọi người thấy cùng một đồng hồ, có chuông khi chuyển giữa tập trung và nghỉ.",
+    "Mở thêm phiên tập trung của riêng bạn để phút học được tính vào chuỗi ngày và bảng xếp hạng."
+   ],
+   "tip": "Chat trong phòng nên ngắn gọn – để dành nói chuyện vào giờ nghỉ.",
+   "link": {
+    "href": "/rooms",
+    "label": "Mở Phòng học chung"
+   }
+  },
+  {
+   "id": "lop-hoc",
+   "title": "Lớp học (giáo viên & học sinh)",
+   "intro": "Giáo viên giao bộ flashcard hoặc bài kiểm tra và theo dõi tiến độ cả lớp.",
+   "points": [
+    "Giáo viên: Lớp học → Tạo lớp, gửi mã lớp cho học sinh. Bấm “Giao bài” để giao một bộ thẻ/bộ câu hỏi của mình, có hạn nộp và lời dặn.",
+    "Bảng tiến độ cho thấy từng học sinh: phút học trong tuần, % thẻ đã học, điểm cao nhất của bài kiểm tra.",
+    "Học sinh: nhập mã lớp để vào lớp; bài mới được báo qua thông báo. Bấm “Bắt đầu” để nhận bài vào tài khoản và làm."
+   ],
+   "link": {
+    "href": "/classes",
+    "label": "Mở Lớp học"
+   }
+  },
+  {
+   "id": "thu-vien",
+   "title": "Thư viện cộng đồng",
+   "intro": "Bộ flashcard, bộ câu hỏi và tài liệu do người học khác chia sẻ – sao chép về để học ngay.",
+   "points": [
+    "Tìm theo tên, mô tả hoặc tác giả; xem trước nội dung rồi bấm “Sao chép về tài khoản của tôi”.",
+    "Bản sao là của riêng bạn: sửa, thêm, xoá thoải mái mà không ảnh hưởng bản gốc.",
+    "Muốn chia sẻ: bấm “Chia sẻ bộ của tôi” trong Thư viện (hoặc bật công tắc ngay trong bộ thẻ, bộ câu hỏi, tài liệu). Bộ thẻ/câu hỏi cần ít nhất 3 thẻ/câu.",
+    "Tài liệu: chỉ chia sẻ ghi chú, đề cương, bài tóm tắt do bạn tự soạn hoặc được tác giả cho phép – không đăng sách hay đề thi có bản quyền. Bản sao dùng chung file gốc, không tốn thêm dung lượng."
+   ],
+   "link": {
+    "href": "/library",
+    "label": "Mở Thư viện"
+   }
+  },
+  {
+   "id": "nhin-lai",
+   "title": "Nhìn lại & báo cáo tuần",
+   "intro": "Hiểu thói quen học để chỉnh dần.",
+   "points": [
+    "Phân tích: thời gian dự kiến và thực tế, khung giờ học hiệu quả nhất, kết quả theo từng môn.",
+    "Báo cáo tuần: phút tập trung 7 ngày so với tuần trước, ngày học tốt nhất, thẻ đã ôn, điểm quiz, thứ hạng với bạn bè. Tự gửi lúc 19:00 tối Chủ nhật qua thông báo và email.",
+    "Lịch sử phiên: mọi phiên học trên web và điện thoại, chi tiết từng đoạn học và nghỉ.",
+    "Nhật ký phân tâm: điều gì làm bạn mất tập trung và vào lúc nào."
+   ],
+   "link": {
+    "href": "/report",
+    "label": "Mở Báo cáo tuần"
+   }
+  },
+  {
+   "id": "cai-dat",
+   "title": "Cài đặt & tài khoản",
+   "intro": "Mở bằng ảnh đại diện ở góc trên bên phải → \"Hồ sơ & cài đặt\" hoặc \"Focus Shield\".",
+   "points": [
+    "Hồ sơ: tên, ảnh đại diện, mục tiêu học tập. Bảo mật: đổi mật khẩu, đăng xuất các thiết bị khác.",
+    "Sở thích học tập: số phút học mỗi ngày, khung giờ muốn học, Pomodoro mặc định.",
+    "Focus Shield: danh sách chặn, danh sách cho phép, khung giờ tự chặn.",
+    "Thông báo: nhắc lịch học, nhiệm vụ sắp hạn, ôn flashcard, báo cáo tuần (và email), tin nhắn mới, có báo tin nhắn khi đang tập trung hay không, giờ yên lặng.",
+    "Ngôn ngữ: đổi giữa Tiếng Việt và English.",
+    "Giao diện: Sáng, Tối hoặc Theo hệ thống – chọn trong menu ảnh đại diện.",
+    "Góp ý & báo lỗi: gửi thẳng cho đội FOCUSLY trong menu ảnh đại diện; bạn được báo khi lỗi đã sửa."
+   ],
+   "link": {
+    "href": "/settings",
+    "label": "Mở Cài đặt"
+   }
+  },
+  {
+   "id": "tien-ich",
+   "title": "Tiện ích trình duyệt FOCUSLY",
+   "intro": "Cần cho Focus Shield và Phiên nghiêm ngặt trên máy tính: tiện ích mới chặn được trang web và khoá tab.",
+   "points": [],
+   "steps": [
+    "Trên máy tính, bấm ảnh đại diện ở góc trên bên phải → Focus Shield.",
+    "Ở mục Tiện ích trình duyệt (Chrome / Edge Extension): bấm \"Tải extension\" để tải file focusly-extension.zip rồi giải nén (hoặc bấm nút thêm trực tiếp nếu có trên cửa hàng).",
+    "Mở chrome://extensions (hoặc edge://extensions), bật \"Chế độ dành cho nhà phát triển\" (góc trên bên phải), bấm \"Tải tiện ích đã giải nén\" và chọn thư mục vừa giải nén (chứa file manifest.json).",
+    "Quay lại trang Focus Shield, tải lại trang rồi bấm \"Kết nối extension với tài khoản\".",
+    "Bắt đầu một phiên có bật bảo vệ: biểu tượng tiện ích hiện ON (Focus Shield) hoặc LOCK (Nghiêm ngặt)."
+   ],
+   "link": {
+    "href": "/settings?tab=shield",
+    "label": "Mở Focus Shield"
+   }
+  },
+  {
+   "id": "dien-thoai",
+   "title": "App điện thoại, widget & đồng bộ",
+   "intro": "Dùng chung tài khoản trên web và app Android. Dữ liệu tự đồng bộ giữa các thiết bị.",
+   "points": [
+    "Bắt đầu phiên trên điện thoại thì web cũng thấy đồng hồ đang chạy, và ngược lại.",
+    "App dùng được khi mất mạng; thay đổi được gửi lên khi có mạng trở lại.",
+    "Widget màn hình chính: giữ tay trên màn hình chính → Tiện ích → FOCUSLY. Widget hiện phút học hôm nay, thẻ cần ôn, chuỗi ngày và nút “Bắt đầu 25 phút”.",
+    "Chạm vào thông báo đẩy để mở đúng màn hình (tin nhắn, lớp học, phòng học…).",
+    "App tự báo khi có bản mới; tải bản mới ở mục Cá nhân → Kiểm tra cập nhật."
+   ]
+  }
+ ],
+ "en": [
+  {
+   "id": "bat-dau",
+   "title": "Get started in 3 steps",
+   "intro": "First time using FOCUSLY? Just follow these steps. It takes about 5 minutes.",
+   "points": [],
+   "steps": [
+    "Open Plan, add a subject (e.g. English) and then a concrete task (e.g. Review Unit 5 vocabulary, 30 min).",
+    "Open Focus, pick that subject and task, choose a duration and protection level, write the session goal and press Start.",
+    "When done, press End, rate your focus and note what you learned. Results show up on Today right away."
+   ],
+   "tip": "The more specific the goal, the easier it is to hit: “Finish 20 chapter-3 exercises” beats “Study math”.",
+   "link": {
+    "href": "/plan",
+    "label": "Open Plan"
+   }
+  },
+  {
+   "id": "hom-nay",
+   "title": "Today, streaks & daily quests",
+   "intro": "Your first page each day: how long you studied, what to do next, and your study streak.",
+   "points": [
+    "The day ruler highlights your focus time; the numbers show study time, tasks done and distractions.",
+    "Study streak: study at least 10 minutes a day to grow it. Not having studied yet today doesn’t break it.",
+    "Streak freezes ❄: earn 1 for every 7-day streak (hold up to 2). Miss a day and one is used automatically.",
+    "3 daily quests (focus, review cards, a quiz/task) give XP, with a bonus for finishing all 3. XP levels you up.",
+    "“Next up” suggests tasks due soon; “Last seven days” shows which days met your goal."
+   ],
+   "link": {
+    "href": "/dashboard",
+    "label": "Open Today"
+   }
+  },
+  {
+   "id": "ke-hoach",
+   "title": "Plan & study reminders",
+   "intro": "Organise study in four layers: Subject → Topic/course → Goal → Task.",
+   "points": [
+    "A task is something concrete for one session: estimated time, deadline and priority.",
+    "Set “Remind me to study” to get an on-time notification on your phone and the web.",
+    "Recurring tasks (daily, weekly…) create the next one when you finish.",
+    "The month calendar shows study days, reminders and deadlines; tap a day to add a task."
+   ],
+   "tip": "Break big jobs into 25–50 minute tasks. Small tasks are easier to start.",
+   "link": {
+    "href": "/plan",
+    "label": "Open Plan"
+   }
+  },
+  {
+   "id": "tap-trung",
+   "title": "Focus sessions",
+   "intro": "Where the studying happens. The timer runs on server time, so closing the tab or losing connection never loses a session.",
+   "points": [
+    "Pomodoro: 25 min focus, 5 min break, a long break after a few rounds. Custom: set your own minutes. Free: the timer counts up.",
+    "During a session you can Pause, take a Break, and press “I’m distracted” to log why.",
+    "Quick Reset: a short breathing exercise when you lose focus, then a reminder of your goal.",
+    "English ⇄ Vietnamese: look up words (pronunciation, meanings, examples) and translate sentences in-session.",
+    "End of session: rate yourself, mark the task done and write down what you learned (Active Recall).",
+    "If you abandon a session, your study buddy (if you picked one) is notified so they can cheer you back."
+   ],
+   "link": {
+    "href": "/focus",
+    "label": "Start studying"
+   }
+  },
+  {
+   "id": "muc-bao-ve",
+   "title": "Three levels of distraction protection",
+   "intro": "Pick one when starting a session. Higher levels are harder to quit.",
+   "points": [
+    "Off: study normally, no limits.",
+    "Focus Shield: blocks sites on your block list (social, video…) and nudges you when you leave your study page.",
+    "Strict: only FOCUSLY and allowed sites open; switching tabs pulls you back; ending early requires holding a button for 3 seconds.",
+    "On Android, a strict session pins FOCUSLY to the screen so other apps can’t open.",
+    "Focus Shield: you can still switch tabs in FOCUSLY or go to other apps/sites, but you’re asked first, the leave is recorded and a notification reminds you to come back.",
+    "Strict: while studying you can’t leave the focus screen. On a break you may visit other sections of FOCUSLY (after confirming) but still not other apps or websites."
+   ],
+   "tip": "Blocking sites on a computer needs the FOCUSLY extension (see FOCUSLY browser extension below). Edit block and allow lists in Avatar → Focus Shield.",
+   "link": {
+    "href": "/settings?tab=shield",
+    "label": "Focus Shield settings"
+   }
+  },
+  {
+   "id": "on-tap",
+   "title": "Flashcards & quizzes",
+   "intro": "Measure how much you remember, not just how long you sat there.",
+   "points": [
+    "Flashcards use spaced repetition: cards you forget come back sooner, cards you know spread out. Answer first, flip, then pick Again / Hard / Good / Easy.",
+    "Quizzes support single-answer, multiple-correct-answer, true/false and short-answer questions. Wrong answers become flashcards in one tap.",
+    "“Create from file”: upload Word, Excel, PDF or TXT – ready-made questions/cards import directly, lecture notes are turned into questions/cards by AI. You review before saving.",
+    "Coming from another app: paste a Quizlet export, or pick an Anki deck file (.apkg).",
+    "Listen to the front/back, turn on “Auto-read front”; English words have a Practise pronunciation button – say it aloud and get a score.",
+    "“Brain forecast: cards you may forget” shows each card’s recall probability so you review at the right time.",
+    "In the phone app, reviewing works offline; results sync when you’re back online."
+   ],
+   "link": {
+    "href": "/learn",
+    "label": "Open Review"
+   }
+  },
+  {
+   "id": "tro-choi",
+   "title": "Study games",
+   "intro": "Review flashcards with 1–2 minute games – great for breaks. They use your own cards (a sample set is used if you have fewer than 6).",
+   "points": [
+    "Match: pair the fronts and backs of 6 cards as fast as you can; each wrong pair adds 2 seconds.",
+    "True or false: for 60 seconds, see a card and an answer and pick True or False; 3 correct in a row multiplies your points.",
+    "Memory (medium): 16 face-down cards; flip 2 per turn and remember positions to pair fronts and backs in as few turns as possible.",
+    "Word rain (hard): a card falls down – pick the right meaning from 4 answers before it hits the floor; every 5 correct answers you level up and it falls faster; 3 lives.",
+    "Type the answer (hardest): no choices, type the back of each card within 90 seconds; missing accents or one typo still earns half points; each hint letter costs 5 points.",
+    "Pick one deck or play with all of them; your best scores are saved."
+   ],
+   "tip": "On the web you can play True or false with the keyboard: ← is False, → is True.",
+   "link": {
+    "href": "/games",
+    "label": "Play now"
+   }
+  },
+  {
+   "id": "on-thi",
+   "title": "Exam prep",
+   "intro": "Exam coming up? Enter the date and topics – FOCUSLY builds a day-by-day plan.",
+   "points": [],
+   "steps": [
+    "Open Exam prep → Add exam: name, date, subject, related flashcard deck and daily minute limit.",
+    "Add topics with minutes, or press “AI topic suggestions” (optionally based on a material).",
+    "See the day-by-day plan: new topics, spaced reviews, cards about to be forgotten, and a final day for a mock test + full review.",
+    "Press “Add the next 7 days to my plan” to create tasks with reminders. Pressing again updates them without duplicates.",
+    "Tick topics you’ve mastered. Minutes you actually study for that subject are subtracted and the plan reschedules itself."
+   ],
+   "tip": "If you see an “Overloaded” warning, raise the daily limit or drop less important topics.",
+   "link": {
+    "href": "/exams",
+    "label": "Open Exam prep"
+   }
+  },
+  {
+   "id": "tai-lieu",
+   "title": "Materials",
+   "intro": "Keep everything you study in one place and read it right inside FOCUSLY.",
+   "points": [
+    "Upload PDFs, images, Word, Excel, TXT/MD, add links or write text notes.",
+    "Word/Excel files show in the “Original” tab (images and tables kept); “Reading & notes” lets you annotate by paragraph.",
+    "Read PDFs in the page, keep your reading progress and bookmark important materials.",
+    "Search looks inside PDFs and text too. From a material you can summarise or create flashcards/quizzes with AI."
+   ],
+   "link": {
+    "href": "/materials",
+    "label": "Open Materials"
+   }
+  },
+  {
+   "id": "ai",
+   "title": "AI assistant",
+   "intro": "Ask anything about what you’re studying. AI only suggests – you can always edit or ignore it.",
+   "points": [
+    "Ask questions and get explanations with simple examples; ask about your own data: “How long did I study today?”, “Which cards am I about to forget?”.",
+    "Attach images (photographed exercises, diagrams – you can paste them) or PDF/Word/Excel files for the AI to read.",
+    "Pick a material as context to ask about it: summaries, hard passages, quiz questions.",
+    "English–Vietnamese dictionary: “meaning of resilient”; Wikipedia lookups and “save article Photosynthesis” to keep it as a material.",
+    "Rate answers and AI-made questions with 👍/👎 – the AI learns what suits you.",
+    "“Suggestions & study plan” tab: forecasts your best focus hours and suggests a 7-day plan."
+   ],
+   "tip": "AI can be wrong. For important facts, check against your books or materials.",
+   "link": {
+    "href": "/ai",
+    "label": "Open AI assistant"
+   }
+  },
+  {
+   "id": "ban-be",
+   "title": "Friends & leaderboard",
+   "intro": "Studying with friends helps keep the habit: compare weekly focus minutes and nudge each other.",
+   "points": [
+    "Open Friends & leaderboard, send your 6-character friend code, or enter someone else’s to add them.",
+    "The leaderboard counts focus minutes since Monday, with streaks and who is studying right now.",
+    "Turn on “Study buddy” for a friend: they get notified when you abandon a session.",
+    "Press “Cheer” to send a quick encouragement, or “Message” to chat."
+   ],
+   "link": {
+    "href": "/friends",
+    "label": "Open Friends"
+   }
+  },
+  {
+   "id": "tin-nhan",
+   "title": "Messages & study groups",
+   "intro": "Chat one-on-one or in study groups – without being disturbed while you focus.",
+   "points": [
+    "Message anyone who is your friend; messages arrive instantly on every device, with unread counts and “Seen”.",
+    "Create study groups (up to 50 people): the creator is admin and can rename the group and add or remove members; anyone can leave.",
+    "While you’re in a focus session, messages still arrive but no push notification is sent – you’ll see them when the session ends.",
+    "Mute a single conversation with the gear button; change the general behaviour in Settings → Notifications.",
+    "Send photos with the photo button (on the web you can also paste with Ctrl+V) and emoji with the 😊 button. Emoji-only messages show large.",
+    "Long-press a message (app) or click ⋯ next to it (web) to forward, copy, save the photo, share to another app, delete for me, or unsend your own message (delete for everyone).",
+    "Block someone: Conversation options → Block, or the Block button on the Friends page. You can’t message or friend each other; unblock in the Blocked list at the bottom of Friends.",
+    "Chat bubbles (Android): when a message arrives while you’re outside the app, the sender’s picture floats on screen like Messenger. Turn it on in Notification settings → Chat bubbles.",
+    "Messages that failed to send can be tapped to retry."
+   ],
+   "link": {
+    "href": "/messages",
+    "label": "Open Messages"
+   }
+  },
+  {
+   "id": "phong-hoc",
+   "title": "Study rooms",
+   "intro": "The whole room shares one Pomodoro timer: focus together, break together.",
+   "points": [],
+   "steps": [
+    "Open Study rooms → Create a room (name, focus/break minutes), or enter a room code a friend sent.",
+    "Share the room code or invite link; you can also invite friends directly with a notification.",
+    "Press “Start with the whole room”: everyone sees the same timer, with a chime between focus and break.",
+    "Also start your own focus session so the minutes count toward your streak and the leaderboard."
+   ],
+   "tip": "Keep room chat short – save the talking for breaks.",
+   "link": {
+    "href": "/rooms",
+    "label": "Open Study rooms"
+   }
+  },
+  {
+   "id": "lop-hoc",
+   "title": "Classes (teachers & students)",
+   "intro": "Teachers assign flashcard decks or quizzes and track the whole class.",
+   "points": [
+    "Teachers: Classes → Create class, send the class code to students. Press “Assign” to give one of your decks/quizzes, with a due date and note.",
+    "The progress table shows each student’s weekly study minutes, % of cards studied and best quiz score.",
+    "Students: enter the class code to join; new work is announced by notification. Press “Start” to get the assignment in your account."
+   ],
+   "link": {
+    "href": "/classes",
+    "label": "Open Classes"
+   }
+  },
+  {
+   "id": "thu-vien",
+   "title": "Community library",
+   "intro": "Flashcard decks, quizzes and materials shared by other learners – copy one and start studying.",
+   "points": [
+    "Search by name, description or author; preview the content, then press “Copy to my account”.",
+    "Your copy is yours: edit, add or delete freely without touching the original.",
+    "To share: press “Share my sets” in the Library (or flip the switch inside a deck, quiz or material). Decks/quizzes need at least 3 cards/questions.",
+    "Materials: only share notes, outlines or summaries you wrote or have the author’s permission for – no copyrighted books or exam papers. Copies share the original file, so no extra storage is used."
+   ],
+   "link": {
+    "href": "/library",
+    "label": "Open Library"
+   }
+  },
+  {
+   "id": "nhin-lai",
+   "title": "Look back & weekly report",
+   "intro": "Understand your study habits so you can improve them.",
+   "points": [
+    "Analytics: planned vs actual time, your most productive hours, results by subject.",
+    "Weekly report: 7-day focus minutes vs last week, best day, cards reviewed, quiz scores, rank among friends. Sent at 7 PM every Sunday by notification and email.",
+    "Session history: every session on web and phone, with each focus and break segment.",
+    "Distraction journal: what pulls you away and when."
+   ],
+   "link": {
+    "href": "/report",
+    "label": "Open Weekly report"
+   }
+  },
+  {
+   "id": "cai-dat",
+   "title": "Settings & account",
+   "intro": "Open it from your avatar in the top-right corner → \"Profile & settings\" or \"Focus Shield\".",
+   "points": [
+    "Profile: name, avatar, learning goal. Security: change password, sign out other devices.",
+    "Study preferences: daily study minutes, preferred study times, default Pomodoro.",
+    "Focus Shield: block list, allow list, auto-block schedule.",
+    "Notifications: study reminders, tasks due soon, flashcard reviews, weekly report (and email), new messages, whether to notify messages during focus, quiet hours.",
+    "Language: switch between Tiếng Việt and English.",
+    "Appearance: Light, Dark or follow your system – in the avatar menu.",
+    "Feedback & bug reports: send them straight to the FOCUSLY team from the avatar menu; you’re notified when it’s fixed."
+   ],
+   "link": {
+    "href": "/settings",
+    "label": "Open Settings"
+   }
+  },
+  {
+   "id": "tien-ich",
+   "title": "FOCUSLY browser extension",
+   "intro": "Needed for Focus Shield and Strict sessions on a computer: only the extension can block sites and lock tabs.",
+   "points": [],
+   "steps": [
+    "On your computer, click your avatar in the top-right corner → Focus Shield.",
+    "Under Browser extension (Chrome / Edge Extension): click \"Download extension\" to download focusly-extension.zip and unzip it (or click the store install button if available).",
+    "Open chrome://extensions (or edge://extensions), turn on \"Developer mode\" (top right), click \"Load unpacked\" and pick the unzipped folder (containing manifest.json).",
+    "Go back to the Focus Shield page, reload it and click \"Link the extension to your account\".",
+    "Start a protected session: the extension icon shows ON (Focus Shield) or LOCK (Strict)."
+   ],
+   "link": {
+    "href": "/settings?tab=shield",
+    "label": "Open Focus Shield"
+   }
+  },
+  {
+   "id": "dien-thoai",
+   "title": "Phone app, widget & sync",
+   "intro": "Use the same account on the web and the Android app. Your data syncs between devices automatically.",
+   "points": [
+    "Start a session on your phone and the web shows the running timer, and vice versa.",
+    "The app works offline; changes are sent once you’re back online.",
+    "Home-screen widget: long-press your home screen → Widgets → FOCUSLY. It shows today’s minutes, cards due, your streak and a “Start 25 min” button.",
+    "Tap a push notification to open the right screen (messages, classes, study rooms…).",
+    "The app tells you when a new version is out; get it from Profile → Check for updates."
+   ]
+  }
+ ]
+}

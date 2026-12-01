@@ -9,7 +9,9 @@
 .split-plan { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); align-items: start; } /* Kế hoạch: môn học | nhiệm vụ */
 
 /* Không để nội dung dài (link, mã, tên file) đẩy tràn khung */
-.main, .card, .modal { overflow-wrap: anywhere; }
+/* break-word (không dùng anywhere): chỉ ngắt từ quá dài, không làm nút / tiêu đề trong hàng flex co lại thành từng chữ rớt xuống dòng */
+.main, .card, .modal { overflow-wrap: break-word; }
+.bubble, .fb-msg, .fb-quote, .chat-shell .truncate { overflow-wrap: anywhere; min-width: 0; }
 img, svg, video, iframe { max-width: 100%; }
 .page-header > .row, .page-header > div:last-child { flex-wrap: wrap; }
 
@@ -205,3 +207,46 @@ img, svg, video, iframe { max-width: 100%; }
 .msg-fwd { font-size: 12px; color: var(--muted); font-style: italic; }
 .bubble.recalled { background: transparent !important; color: var(--muted) !important; border: 1px dashed var(--rule-strong); font-style: italic; }
 .msg-blocked { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); font-size: 14px; }
+
+/* Màn tập trung toàn màn hình: nút "Mục khác" (Focus Shield / giờ nghỉ của phiên nghiêm ngặt) */
+.focus-nav { position: absolute; top: 16px; left: 16px; z-index: 2; }
+.focus-nav-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 41; min-width: 230px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: #1b2540; border: 1px solid rgba(238, 241, 247, .18); box-shadow: 0 12px 30px rgba(0, 0, 0, .35); }
+.focus-nav-menu a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #eef1f7; text-decoration: none; font-size: 14px; }
+.focus-nav-menu a:hover, .focus-nav-menu a:focus-visible { background: rgba(255, 255, 255, .08); }
+
+/* Trò chơi ôn bài */
+.game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.game-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; font: inherit; color: var(--ink); padding: 20px; border-radius: 16px; border: 1px solid var(--ink); background: var(--paper); cursor: pointer; box-shadow: 4px 4px 0 rgba(22, 32, 58, .12); transition: transform .1s, box-shadow .1s; }
+.game-card:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 rgba(22, 32, 58, .16); }
+.game-card b { font-size: 18px; }
+.game-emoji { font-size: 34px; line-height: 1; }
+.game-result { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 12px; text-align: center; }
+.match-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .match-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.match-tile { min-height: 84px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--rule-strong); background: var(--paper); color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; transition: transform .08s, background .12s, opacity .25s; }
+.match-tile.back { background: var(--surface-2); }
+.match-tile:hover:not(:disabled) { border-color: var(--ink); }
+.match-tile.sel { background: var(--marker); color: var(--on-marker); border-color: var(--ink); transform: scale(1.03); }
+.match-tile.wrong { background: var(--stop-soft); border-color: var(--stop); animation: shake .3s; }
+.match-tile.done { opacity: 0; pointer-events: none; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.tf-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px; border-radius: 16px; border: 1.5px solid var(--ink); background: var(--paper); text-align: center; transition: background .15s; }
+.tf-card.ok { background: var(--go-soft); }
+.tf-card.bad { background: var(--stop-soft); }
+.tf-front { font-size: 24px; font-weight: 800; overflow-wrap: anywhere; }
+.tf-eq { color: var(--muted); font-size: 20px; }
+.tf-back { font-size: 20px; overflow-wrap: anywhere; }
+.tf-btn { min-height: 54px; font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .match-tile.wrong { animation: none; } }
+.rain-field { position: relative; height: 300px; border-radius: 16px; border: 1.5px solid var(--ink); background: linear-gradient(var(--surface-2), var(--paper)); overflow: hidden; }
+.rain-card { position: absolute; left: 50%; transform: translateX(-50%); max-width: 80%; min-height: 56px; padding: 12px 18px; display: grid; place-items: center; text-align: center; border-radius: 12px; background: var(--marker); color: var(--on-marker); font-weight: 800; font-size: 18px; border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 rgba(22, 32, 58, .2); overflow-wrap: anywhere; }
+.rain-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--stop); opacity: .6; }
+.rain-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rain-options .btn { white-space: normal; min-height: 52px; justify-content: flex-start; text-align: left; }
+.memory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.memory-tile { min-height: 82px; padding: 8px; border-radius: 12px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--on-ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; overflow-wrap: anywhere; transition: background .15s, transform .15s; }
+.memory-tile:not(.shown) { font-size: 22px; }
+.memory-tile.shown { background: var(--paper); color: var(--ink); transform: rotateY(0); }
+.memory-tile.shown.back { background: var(--surface-2); }
+.memory-tile.done { background: var(--go-soft); border-color: var(--go); cursor: default; }
+.badge.level-hard { background: var(--stop-soft); color: var(--stop); border-color: transparent; }

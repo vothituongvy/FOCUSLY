@@ -14,6 +14,12 @@ import { Modal } from '../ui';
 import { Icon } from '@/components/Icon';
 import { TranslatePanel } from '@/components/TranslatePanel';
 import { tr } from '@/lib/i18n';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { NAV_GROUPS } from '@/lib/nav';
+import { uiAlert, uiConfirm } from '@/lib/dialog';
+
+const LEFT_KEY = 'focusly_left_focus';
 
 function beep() {
   try {
@@ -77,6 +83,72 @@ export function FocusRunning({
   const reminderTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const focusMode = session.shieldEnabled && (user?.shield.hideDistractions ?? true);
+  const router = useRouter();
+  const [navOpen, setNavOpen] = useState(false);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+  // Nghiêm ngặt: đang học thì không rời màn tập trung; giờ nghỉ được xem trang khác (cần xác nhận)
+  const canLeavePage = session.shieldEnabled && (!strict || session.status === 'on_break');
+
+  /* ---------- Chuyển sang trang khác trong FOCUSLY khi đang có Focus Shield ---------- */
+  useEffect(() => {
+    if (!session.shieldEnabled) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.target === '_blank') return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname.startsWith('/focus')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setNavOpen(false);
+      const s = sessionRef.current;
+      void (async () => {
+        if (s.strict && s.status !== 'on_break') {
+          await uiAlert(tr('Phiên nghiêm ngặt đang chạy: chưa rời màn tập trung được. Tới giờ nghỉ bạn sẽ xem được các mục khác.'), { title: tr('Đang học') });
+          return;
+        }
+        const onBreak = s.status === 'on_break';
+        const ok = await uiConfirm(
+          onBreak ? tr('Chuyển sang mục khác trong lúc nghỉ? Hết giờ nghỉ nhớ quay lại học nhé.') : tr('Rời màn tập trung sẽ được ghi là một lần rời phiên. Đồng hồ vẫn chạy. Vẫn chuyển?'),
+          { title: onBreak ? tr('Đang trong giờ nghỉ') : tr('Bạn đang trong phiên tập trung'), okLabel: tr('Vẫn chuyển'), cancelLabel: onBreak ? tr('Ở lại') : tr('Ở lại học'), danger: false },
+        );
+        if (!ok) return;
+        if (s.status === 'active') {
+          try {
+            sessionStorage.setItem(LEFT_KEY, JSON.stringify({ id: s.id, at: Date.now() }));
+          } catch {
+            /* chế độ riêng tư */
+          }
+        }
+        router.push(url.pathname + url.search);
+      })();
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [session.shieldEnabled, router]);
+
+  /* ---------- Quay lại màn tập trung -> ghi một lần rời phiên ---------- */
+  useEffect(() => {
+    let left: { id: string; at: number } | null = null;
+    try {
+      left = JSON.parse(sessionStorage.getItem(LEFT_KEY) ?? 'null');
+      sessionStorage.removeItem(LEFT_KEY);
+    } catch {
+      left = null;
+    }
+    if (!left || left.id !== session.id || session.status !== 'active') return;
+    const seconds = Math.round((Date.now() - left.at) / 1000);
+    if (seconds < 10) return;
+    setLeaveBanner(seconds);
+    post<{ session: FocusSession }>(`/sessions/${session.id}/app-leave`, {
+      leftAt: new Date(left.at + offsetMs).toISOString(),
+      returnedAt: new Date(Date.now() + offsetMs).toISOString(),
+      device: 'web',
+    })
+      .then((r) => onChange(r.session))
+      .catch(() => undefined);
+  }, [session.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- Tính thời gian ---------- */
   const segs = session.segments;
@@ -181,7 +253,7 @@ export function FocusRunning({
             void act('pause', new Date(left + offsetMs));
           }, 2000);
         }
-        reminderTimer.current = setTimeout(() => notify(tr('Phiên học vẫn đang chờ bạn'), session.goal || tr('Quay lại FOCUSLY để học tiếp')), strict ? 15_000 : 60_000);
+        reminderTimer.current = setTimeout(() => notify(tr('Phiên học vẫn đang chờ bạn'), session.goal || tr('Quay lại FOCUSLY để học tiếp')), strict ? 15_000 : 10_000);
       } else if (leftAt.current) {
         if (pauseTimer) clearTimeout(pauseTimer);
         if (reminderTimer.current) clearTimeout(reminderTimer.current);
@@ -388,6 +460,27 @@ export function FocusRunning({
       {focusMode ? (
         <div className="focus-mode">
           {content}
+          {canLeavePage && (
+            <div className="focus-nav">
+              <button className="btn ghost sm" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen}>
+                <Icon name="menu" size={16} /> {tr('Mục khác')}
+              </button>
+              {navOpen && (
+                <>
+                  <div className="emoji-backdrop" onClick={() => setNavOpen(false)} />
+                  <nav className="focus-nav-menu" aria-label={tr('Mục khác')}>
+                    {NAV_GROUPS.flatMap((g) => g.items)
+                      .filter((n) => n.href !== '/focus')
+                      .map((n) => (
+                        <Link key={n.href} href={n.href}>
+                          <Icon name={n.icon} size={16} /> {n.label}
+                        </Link>
+                      ))}
+                  </nav>
+                </>
+              )}
+            </div>
+          )}
           <button
             className="btn ghost sm"
             style={{ position: 'absolute', top: 16, right: 16 }}

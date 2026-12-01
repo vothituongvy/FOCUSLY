@@ -5,6 +5,8 @@ import { FocusSessionModel } from '../models/FocusSession';
 import { DistractionModel } from '../models/Distraction';
 import { CardModel } from '../models/Learn';
 import { notify } from './notifications';
+import { nextReminder } from './entities';
+import { notifyChange } from './realtime';
 import { computeFocusSeconds } from './sessions';
 import { dayKey, minutesOfDay, parseHm, safeTimeZone, weekdayIn, wideRange } from '../utils/time';
 import { sendWeeklyReport } from './social/report';
@@ -119,9 +121,11 @@ async function scheduledReminders(now: Date) {
     // trong cửa sổ vài phút vừa qua (bộ nhắc chạy mỗi phút; máy chủ có thể trễ một chút)
     remindAt: { $gt: new Date(now.getTime() - 10 * 60_000), $lte: now },
   })
-    .select('user title remindAt estimatedMinutes')
+    .select('user title remindAt estimatedMinutes recurrence')
     .lean();
   for (const t of tasks) {
+    // Lặp lại (hằng ngày / tuần / tháng): dời giờ nhắc sang lần kế tiếp – nhắc đều dù hôm nay chưa xong
+    await rollRecurring(t, now);
     await notify(String(t.user), {
       type: 'task_reminder',
       title: '📚 Đến giờ học rồi',
@@ -131,6 +135,29 @@ async function scheduledReminders(now: Date) {
       urgent: true,
     });
   }
+}
+
+/** Nhiệm vụ lặp lại: dời giờ nhắc sang lần kế tiếp (cùng giờ trong ngày) */
+async function rollRecurring(t: { _id: unknown; user: unknown; remindAt?: Date | null; recurrence?: { freq?: string | null; interval?: number | null; daysOfWeek?: number[] | null; until?: Date | null } | null }, now: Date) {
+  if (!t.remindAt || !t.recurrence?.freq || t.recurrence.freq === 'none') return;
+  const next = nextReminder(t.remindAt, t.recurrence, now);
+  if (!next) return;
+  const doc = await TaskModel.findOneAndUpdate({ _id: t._id, remindAt: t.remindAt }, { remindAt: next }, { new: true });
+  if (doc) notifyChange(String(t.user), 'tasks', 'update', doc.toJSON());
+}
+
+/** Nhiệm vụ lặp lại có giờ nhắc đã qua mà chưa được dời (VD: tạo trước bản sửa này, máy chủ ngủ) -> dời tới lần kế tiếp */
+async function catchUpRecurring(now: Date) {
+  const stale = await TaskModel.find({
+    deletedAt: null,
+    status: { $in: ['todo', 'in_progress'] },
+    'recurrence.freq': { $in: ['daily', 'weekly', 'monthly'] },
+    remindAt: { $lte: new Date(now.getTime() - 10 * 60_000) },
+  })
+    .select('user remindAt recurrence')
+    .limit(500)
+    .lean();
+  for (const t of stale) await rollRecurring(t, now);
 }
 
 async function breakReminders(now: Date) {
@@ -161,7 +188,7 @@ export async function tick(now = new Date()) {
   if (running) return;
   running = true;
   try {
-    await Promise.all([userReminders(now), taskReminders(now), scheduledReminders(now), breakReminders(now), checkNewRelease(now.getTime()).catch(() => undefined)]);
+    await Promise.all([userReminders(now), taskReminders(now), scheduledReminders(now).then(() => catchUpRecurring(now)), breakReminders(now), checkNewRelease(now.getTime()).catch(() => undefined)]);
   } catch (e) {
     console.error('[scheduler]', e);
   } finally {

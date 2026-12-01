@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { useNow, useResource } from '@/lib/hooks';
 import { useSocketEvent } from '@/lib/socket';
 import { fmtClock, liveSeconds } from '@/lib/format';
@@ -20,6 +21,13 @@ function SessionChip() {
   useSocketEvent<FocusSession>('session:updated', (s) => setData({ session: ['completed', 'abandoned'].includes(s.status) ? null : s }));
   useNow();
   const s = data?.session;
+  const router = useRouter();
+  // Phiên nghiêm ngặt đang học (không phải giờ nghỉ): luôn đưa về màn tập trung
+  // (VD: hết giờ nghỉ khi đang xem trang khác, hoặc gõ thẳng địa chỉ trang khác)
+  const lockToFocus = Boolean(s?.strict && s.shieldEnabled && s.status !== 'on_break');
+  useEffect(() => {
+    if (lockToFocus && !pathname.startsWith('/focus')) router.replace('/focus');
+  }, [lockToFocus, pathname, router]);
   if (pathname.startsWith('/focus')) return null;
   if (!s) {
     return (

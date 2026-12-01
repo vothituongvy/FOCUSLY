@@ -406,7 +406,11 @@ export function TaskForm({
               </button>
             )}
           </div>
-          <span className="small muted" style={{ fontWeight: 400 }}>{tr('Đến giờ, FOCUSLY gửi thông báo tới trình duyệt và điện thoại của bạn.')}</span>
+          <span className="small muted" style={{ fontWeight: 400 }}>
+            {form.remindAt && form.freq !== 'none'
+              ? tr('Nhiệm vụ lặp lại: nhắc {0} vào cùng giờ, kể cả khi lần trước chưa làm xong.', form.freq === 'daily' ? tr('mỗi ngày') : form.freq === 'weekly' ? tr('mỗi tuần') : tr('mỗi tháng'))
+              : tr('Đến giờ, FOCUSLY gửi thông báo tới trình duyệt và điện thoại của bạn.')}
+          </span>
         </div>
         <label className="field">
           {tr('Kết quả mong muốn')}

@@ -66,12 +66,11 @@ export function CommunityScreen() {
             <Button small title={tr('Bật')} onPress={() => chatHeadNative?.openPermission()} />
           </View>
         )}
-        <Row style={{ flexWrap: 'nowrap', marginTop: 4 }}>
-          <View style={{ flex: 1 }}>
-            <H3>{tr('Tin nhắn')}</H3>
-          </View>
-          <Button small variant="secondary" icon="chat" title={tr('Nhắn')} onPress={() => setNewMode('direct')} />
-          <Button small icon="users" title={tr('Tạo nhóm')} onPress={() => setNewMode('group')} />
+        {/* tiêu đề riêng một dòng, 2 nút chia đều bên dưới – tiếng Anh dài hơn cũng không bị rớt chữ */}
+        <H3>{tr('Tin nhắn')}</H3>
+        <Row style={{ flexWrap: 'nowrap' }}>
+          <Button small variant="secondary" icon="chat" title={tr('Nhắn bạn bè')} onPress={() => setNewMode('direct')} style={{ flex: 1 }} />
+          <Button small icon="users" title={tr('Tạo nhóm')} onPress={() => setNewMode('group')} style={{ flex: 1 }} />
         </Row>
         {!chats.data ? (
           <Muted>{tr('Đang tải…')}</Muted>

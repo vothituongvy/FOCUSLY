@@ -247,7 +247,7 @@ export function Field({ label, secureTextEntry, ...props }: TextInputProps & { l
 
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!active }} style={[s.chip, active && { borderColor: colors.marker, backgroundColor: colors.marker }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!active }} style={[s.chip, { maxWidth: '100%' }, active && { borderColor: colors.marker, backgroundColor: colors.marker }]}>
       <Text style={{ color: active ? colors.onMarker : colors.text2, fontWeight: active ? '700' : '500', fontSize: 13.5 }}>{label}</Text>
     </Pressable>
   );

@@ -158,6 +158,7 @@ const LINK_TO_SCREEN: Record<string, { tab?: string; screen?: keyof AppStackPara
   '/classes': { screen: 'Classes' },
   '/library': { screen: 'Library' },
   '/report': { screen: 'WeeklyReport' },
+  '/games': { screen: 'Games' },
 };
 
 export function GuideScreen() {
@@ -182,7 +183,7 @@ export function GuideScreen() {
                 <Icon name={g.icon} size={20} color={on ? colors.onMarker : colors.text} />
               </View>
               <Text style={{ flex: 1, fontWeight: '700', fontSize: 16, color: colors.text }}>{g.title}</Text>
-              <Icon name={on ? 'chevronLeft' : 'chevronRight'} size={18} color={colors.muted} />
+              <Icon name={on ? 'chevronUp' : 'chevronDown'} size={18} color={colors.muted} />
             </Pressable>
             {on && (
               <View style={{ gap: 8 }}>

@@ -27,6 +27,7 @@ export const NAV_GROUPS: { key: string; label: string | null; items: NavItem[] }
       { href: '/ai', label: tr('Trợ lý AI'), icon: 'ai' },
       { href: '/exams', label: tr('Ôn thi'), icon: 'target' },
       { href: '/library', label: tr('Thư viện cộng đồng'), icon: 'library' },
+      { href: '/games', label: tr('Trò chơi ôn bài'), icon: 'zap' },
     ],
   },
   {

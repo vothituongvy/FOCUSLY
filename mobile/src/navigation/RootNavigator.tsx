@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Text } from '../components/AppText';
 import { Animated, View } from 'react-native';
 import { NavigationContainer, DarkTheme, DefaultTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { ChatHead } from '../components/ChatHead';
+import { markLeftFocus } from '../focusLeave';
+import { showAlert } from '../components/Dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BottomTabBar, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -33,6 +36,7 @@ import { onPushOpen } from '../push';
 import { openLink } from './links';
 import { ChatsScreen, ChatThreadScreen, useUnreadChats } from '../screens/ChatScreens';
 import { CommunityScreen } from '../screens/HubScreens';
+import { GamesScreen } from '../screens/GamesScreen';
 import { AdminAlertsScreen, AdminBroadcastScreen, AdminFeedbackScreen, AdminHomeScreen, AdminLibraryScreen, AdminUsersScreen, FeedbackScreen } from '../screens/AdminScreens';
 import { FriendsScreen, RoomScreen, RoomsScreen, WeeklyReportScreen } from '../screens/SocialScreens';
 import { ExamDetailScreen, ExamEditScreen, ExamsScreen } from '../screens/ExamScreens';
@@ -104,8 +108,15 @@ function DashboardWithBridge() {
 
 function Tabs() {
   const running = useSession((s) => s.session);
-  // Đang học với Focus Shield: ẩn thanh tab để giảm xao nhãng
-  const hideTabs = Boolean(running?.shieldEnabled);
+  // Phiên NGHIÊM NGẶT đang học (không phải giờ nghỉ): khoá trong màn tập trung, ẩn thanh tab.
+  // Focus Shield thường / giờ nghỉ: vẫn chuyển tab được nhưng phải xác nhận (xem tabPress bên dưới).
+  const strictLock = Boolean(running?.strict && running.status !== 'on_break');
+  const hideTabs = strictLock;
+  const stackNav = useNavigation<any>(); // eslint-disable-line @typescript-eslint/no-explicit-any
+  // Hết giờ nghỉ của phiên nghiêm ngặt khi đang ở tab/màn khác -> đưa về màn tập trung
+  useEffect(() => {
+    if (strictLock) stackNav.navigate('Tabs', { screen: 'Focus' });
+  }, [strictLock, stackNav]);
   const insets = useSafeAreaInsets();
   const unreadChats = useUnreadChats();
   // Sau khi đổi ngôn ngữ app tự tải lại -> mở lại đúng tab Cá nhân
@@ -117,6 +128,31 @@ function Tabs() {
   return (
     <Tab.Navigator
       initialRouteName={initialTab}
+      screenListeners={({ navigation, route }) => ({
+        tabPress: (e) => {
+          const st = navigation.getState();
+          const current = st.routes[st.index]?.name;
+          const s = useSession.getState().session;
+          if (!s?.shieldEnabled || current !== 'Focus' || route.name === 'Focus') return;
+          e.preventDefault();
+          const onBreak = s.status === 'on_break';
+          const go = () => {
+            if (!onBreak && s.status === 'active') markLeftFocus();
+            navigation.navigate(route.name);
+          };
+          if (s.strict && !onBreak) return; // nghiêm ngặt: không rời màn tập trung (thanh tab cũng đã ẩn)
+          showAlert(
+            onBreak ? tr('Đang trong giờ nghỉ') : tr('Bạn đang trong phiên tập trung'),
+            onBreak
+              ? tr('Chuyển sang mục khác trong lúc nghỉ? Hết giờ nghỉ nhớ quay lại học nhé.')
+              : tr('Rời màn tập trung sẽ được ghi là một lần rời phiên. Đồng hồ vẫn chạy. Vẫn chuyển?'),
+            [
+              { text: onBreak ? tr('Ở lại') : tr('Ở lại học'), style: 'cancel' },
+              { text: tr('Vẫn chuyển'), onPress: go },
+            ],
+          );
+        },
+      })}
       tabBar={(props) => (
         <>
           {!hideTabs && props.state.routes[props.state.index]?.name !== 'Focus' && <SessionBar onOpen={() => props.navigation.navigate('Focus')} />}
@@ -130,7 +166,12 @@ function Tabs() {
         tabBarInactiveTintColor: colors.boardMuted,
         // Nhãn tab không phóng theo cỡ chữ hệ thống để không bị cắt thành "Kế hoạ..."
         tabBarAllowFontScaling: false,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700', marginTop: 4 },
+        // nhãn tab dùng Text của app (đo chữ đúng trên Xiaomi/OPPO, không rớt chữ "Together", "Messages"…)
+        tabBarLabel: ({ color, children }) => (
+          <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11, fontWeight: '700', marginTop: 4, color }}>
+            {children}
+          </Text>
+        ),
         tabBarStyle: hideTabs
           ? { display: 'none' }
           : { height: 68 + insets.bottom, paddingTop: 8, paddingBottom: Math.max(8, insets.bottom), backgroundColor: colors.board, borderTopWidth: 1, borderTopColor: colors.border, elevation: 0 },
@@ -177,6 +218,12 @@ export function RootNavigator() {
             headerShadowVisible: false,
             headerTintColor: colors.boardText,
             headerTitleStyle: { fontWeight: '700', fontSize: 18, fontFamily: fonts.display },
+            // tiêu đề dùng Text của app: một dòng, đo đúng độ rộng (tiêu đề gốc hay rớt chữ cuối trên một số máy Android)
+            headerTitle: ({ children, tintColor }) => (
+              <Text numberOfLines={1} style={{ fontWeight: '700', fontSize: 18, fontFamily: fonts.display, color: tintColor ?? colors.boardText, maxWidth: 260 }}>
+                {children}
+              </Text>
+            ),
             contentStyle: { backgroundColor: colors.bg },
             animation: 'slide_from_right',
           }}
@@ -207,6 +254,7 @@ export function RootNavigator() {
           <AppStack.Screen name="Goals" component={GoalsScreen} options={{ title: tr('Mục tiêu học tập') }} />
           <AppStack.Screen name="Chats" component={ChatsScreen} options={{ title: tr('Tin nhắn') }} />
           <AppStack.Screen name="Feedback" component={FeedbackScreen} options={{ title: tr('Góp ý & báo lỗi') }} />
+          <AppStack.Screen name="Games" component={GamesScreen} options={{ title: tr('Trò chơi ôn bài') }} />
           <AppStack.Screen name="AdminHome" component={AdminHomeScreen} options={{ title: tr('Quản trị') }} />
           <AppStack.Screen name="AdminFeedback" component={AdminFeedbackScreen} options={{ title: tr('Góp ý & báo lỗi') }} />
           <AppStack.Screen name="AdminUsers" component={AdminUsersScreen} options={{ title: tr('Người dùng') }} />
