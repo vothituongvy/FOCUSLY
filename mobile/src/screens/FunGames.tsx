@@ -194,7 +194,11 @@ export function ColorSortGame() {
                 }}
               >
                 {Array.from({ length: TUBE_CAP }, (_, k) => (
-                  <View key={k} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t[k] !== undefined ? SORT_COLORS[t[k]] : 'transparent' }} />
+                  // Ô trống và viên màu là 2 View khác nhau: Android đôi khi bỏ mất borderRadius khi chỉ đổi màu nền
+                  // của cùng một View (viên vừa đổ sang hiện thành hình vuông)
+                  <View key={k} style={{ width: 36, height: 36 }}>
+                    {t[k] !== undefined && <View key={`b${t[k]}`} style={{ width: 36, height: 36, borderRadius: 18, overflow: 'hidden', backgroundColor: SORT_COLORS[t[k]] }} />}
+                  </View>
                 ))}
               </Pressable>
             ))}

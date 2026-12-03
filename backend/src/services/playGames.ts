@@ -1,5 +1,6 @@
 import type { PlayGame } from '../models/Play';
 import { badRequest, conflict } from '../utils/http';
+import { makeQuiz } from '../data/quizBank';
 
 export const GAME_LIMITS: Record<PlayGame, { min: number; max: number }> = {
   tictactoe: { min: 2, max: 2 },
@@ -79,24 +80,8 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const randomItem = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 const scoreRecord = (players: Player[]) => Object.fromEntries(players.map((p) => [p.id, 0]));
 
-const QUIZ: QuizQuestion[] = [
-  { topic: 'technology', prompt: 'HTML dùng chủ yếu để làm gì?', options: ['Tạo cấu trúc trang web', 'Nén ảnh', 'Quản lý cơ sở dữ liệu', 'Mã hóa video'], answer: 0 },
-  { topic: 'technology', prompt: 'CSS dùng để làm gì?', options: ['Tạo kiểu giao diện', 'Gửi email', 'Chạy máy chủ', 'Lưu mật khẩu'], answer: 0 },
-  { topic: 'technology', prompt: 'CPU là viết tắt của cụm nào?', options: ['Central Processing Unit', 'Computer Power Utility', 'Core Program User', 'Central Print Unit'], answer: 0 },
-  { topic: 'technology', prompt: 'HTTPS bổ sung điều gì so với HTTP?', options: ['Mã hóa kết nối', 'Tăng độ phân giải', 'Lưu ngoại tuyến', 'Tự dịch trang'], answer: 0 },
-  { topic: 'english', prompt: 'Từ trái nghĩa gần nhất với “ancient” là gì?', options: ['Modern', 'Quiet', 'Heavy', 'Narrow'], answer: 0 },
-  { topic: 'english', prompt: '“She ___ to school every day.”', options: ['go', 'goes', 'going', 'gone'], answer: 1 },
-  { topic: 'english', prompt: '“Reliable” có nghĩa gần nhất là gì?', options: ['Đáng tin cậy', 'Ồn ào', 'Xa xôi', 'Đắt đỏ'], answer: 0 },
-  { topic: 'science', prompt: 'Nước đóng băng ở nhiệt độ nào theo thang Celsius?', options: ['0°', '10°', '32°', '100°'], answer: 0 },
-  { topic: 'science', prompt: 'Hành tinh nào gần Mặt Trời nhất?', options: ['Sao Thủy', 'Sao Kim', 'Trái Đất', 'Sao Hỏa'], answer: 0 },
-  { topic: 'science', prompt: 'Quá trình cây dùng ánh sáng tạo thức ăn gọi là gì?', options: ['Quang hợp', 'Hô hấp', 'Bay hơi', 'Lên men'], answer: 0 },
-  { topic: 'general', prompt: 'Một tuần có bao nhiêu ngày?', options: ['5', '6', '7', '8'], answer: 2 },
-  { topic: 'general', prompt: 'Đại dương lớn nhất thế giới là gì?', options: ['Thái Bình Dương', 'Đại Tây Dương', 'Ấn Độ Dương', 'Bắc Băng Dương'], answer: 0 },
-  { topic: 'general', prompt: 'Tam giác có bao nhiêu cạnh?', options: ['2', '3', '4', '5'], answer: 1 },
-  { topic: 'general', prompt: 'Một giờ có bao nhiêu phút?', options: ['30', '45', '60', '90'], answer: 2 },
-  { topic: 'science', prompt: 'Ký hiệu hóa học của oxy là gì?', options: ['O', 'Ox', 'Oy', 'C'], answer: 0 },
-  { topic: 'technology', prompt: 'Trong mật khẩu, yếu tố nào giúp tăng an toàn?', options: ['Dùng nhiều loại ký tự', 'Dùng tên riêng', 'Dùng cùng một mật khẩu', 'Chia sẻ công khai'], answer: 0 },
-];
+// Câu hỏi lấy từ ngân hàng chung (86 câu, 8 chủ đề) – mỗi ván 8 câu ngẫu nhiên, đáp án đã xáo trộn
+
 
 const WORDS = new Set(
   'about above actor acute admit adopt adult after again agent agree ahead alarm album alert alien alive allow alone along alter among angel angry apart apple apply arena argue arise armor around arrow aside asset audio avoid award aware bacon basic beach began begin being below bench birth black blame blind block board brain bread break brick brief bring broad brown brush build bunch buyer cable calm camel camera candle carbon career carpet carry catch cause chain chair charm chart chase cheap check chest chief child civil claim class clean clear climb clock close cloud coach coast color comic coming common coral corner cotton could count court cover craft crash cream crime cross crowd crown curve cycle dance dated dealt decade delay depth dream dress drink drive earth eight elbow elect elite empty enemy enjoy enter entry equal error event every exact exist extra faint faith fancy fatal fault favor feast fence field fifth fifty fight final first flame flash fleet floor flour focus force frame fresh front fruit future giant given glass globe glory going grace grade grand grant grass great green group guard guess guest guide habit happy heart heavy hello honey honor horse hotel house human humor ideal image imply index inner input ivory jolly joint judge juice knife known label labor later laugh layer learn lease least leave legal level light limit local logic loose loyal lucky lunch magic major maker march match maybe medal media mercy metal meter might minor model money month moral motor mount mouse mouth movie music name native nerve never newly night noble noise north noted novel nurse occur ocean offer often order other ought owner paint panel paper party peace phase phone photo piece pilot pitch place plain plane plant plate point power press price pride prime print prize proof proud quick quiet quite raise range rapid ratio reach ready relax reply right river robot rough round route royal rural scale scene scope score sense serve seven sharp sheet shelf shell shine shirt shock short sight silly since skill sleep small smart smoke solid solve sorry sound south space spare speak speed spend sport staff stage start state steam steel stick still stone store story strip sugar super sweet table taken taste teach teeth thank their theme there thick thing think third those three throw tight time tired title today token topic total touch tough tower track trade train treat trend trial trick truck truly trust truth twice under union unity until upper urban usage usual value video visit vital voice waste watch water weird where which while white whole woman world worry write wrong young youth'
@@ -179,7 +164,7 @@ export function newGameState(game: PlayGame, players: Player[], now = Date.now()
   if (game === 'tictactoe') return { board: Array(9).fill(null), turn: ids[0], winner: null, draw: false };
   if (game === 'rps') return { round: 1, bestOf: 3, picks: {}, wins: scoreRecord(players), lastRound: null };
   if (game === 'quiz') {
-    const questions = clone(QUIZ).sort(() => Math.random() - 0.5).slice(0, 8);
+    const questions: QuizQuestion[] = makeQuiz(8, 'vi');
     return { questions, index: 0, answers: {}, scores: scoreRecord(players), lastAnswer: null, questionStartedAt: now };
   }
   if (game === 'memory') {

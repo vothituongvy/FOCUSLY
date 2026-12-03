@@ -1,7 +1,8 @@
 'use client';
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { tr } from '@/lib/i18n';
+import { LANG, tr } from '@/lib/i18n';
+import { makeQuiz, pickLang, QUIZ_TOPICS, type QuizTopic } from '@/lib/quizBank';
 
 export type SoloGameId = 'tictactoe' | 'rps' | 'quiz' | 'memory' | 'connect4' | 'word' | 'number' | 'team_puzzle';
 
@@ -16,16 +17,7 @@ const TITLES: Record<SoloGameId, string> = {
   team_puzzle: 'Giải đố đồng đội',
 };
 
-const QUIZ = [
-  { prompt: 'HTML dùng chủ yếu để làm gì?', options: ['Tạo cấu trúc trang web', 'Nén ảnh', 'Quản lý cơ sở dữ liệu', 'Mã hóa video'], answer: 0 },
-  { prompt: 'Từ trái nghĩa gần nhất với “ancient” là gì?', options: ['Hiện đại', 'Yên tĩnh', 'Nặng', 'Hẹp'], answer: 0 },
-  { prompt: 'Nước đóng băng ở nhiệt độ nào theo thang Celsius?', options: ['0°', '10°', '32°', '100°'], answer: 0 },
-  { prompt: 'Một tuần có bao nhiêu ngày?', options: ['5', '6', '7', '8'], answer: 2 },
-  { prompt: 'CPU là viết tắt của cụm nào?', options: ['Bộ xử lý trung tâm', 'Tiện ích nguồn máy tính', 'Người dùng chương trình lõi', 'Máy in trung tâm'], answer: 0 },
-  { prompt: '“Reliable” có nghĩa gần nhất là gì?', options: ['Đáng tin cậy', 'Ồn ào', 'Xa xôi', 'Đắt đỏ'], answer: 0 },
-  { prompt: 'Hành tinh nào gần Mặt Trời nhất?', options: ['Sao Thủy', 'Sao Kim', 'Trái Đất', 'Sao Hỏa'], answer: 0 },
-  { prompt: 'Tam giác có bao nhiêu cạnh?', options: ['2', '3', '4', '5'], answer: 1 },
-];
+// Đố vui: lấy từ ngân hàng câu hỏi chung (lib/quizBank.ts)
 
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const PAIRS = ['🍎', '🐱', '🚀', '🌈', '🎸', '⚽', '🐢', '🍩'];
@@ -113,7 +105,10 @@ export function SoloGame({ game, onBack }: { game: SoloGameId; onBack: () => voi
                 game === 'word' ? <WordBattle key={resetKey} /> :
                   game === 'number' ? <NumberChallenge key={resetKey} /> :
                     <TeamPuzzle key={resetKey} />}
-      <button className="btn secondary" onClick={() => setResetKey((value) => value + 1)}>{tr('Chơi lại')}</button>
+      {/* Tách khỏi các nút trong ván (đáp án, ô cờ…) để không nhầm */}
+      <div className="solo-foot">
+        <button className="btn ghost sm" onClick={() => setResetKey((value) => value + 1)}>↻ {tr('Ván mới')}</button>
+      </div>
     </section>
   );
 }
@@ -168,20 +163,72 @@ function RockPaperScissors() {
   </div>;
 }
 
+const QUIZ_LEN = 10;
 function QuickQuiz() {
+  const [topic, setTopic] = useState<QuizTopic | 'all'>('all');
+  const [round, setRound] = useState(0);
+  const questions = useMemo(() => makeQuiz(QUIZ_LEN, LANG, topic), [topic, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const finished = index >= QUIZ.length;
-  const answer = (choice: number) => {
-    if (finished) return;
-    const correct = choice === QUIZ[index].answer;
-    if (correct) setScore((value) => value + 1);
-    setIndex((value) => value + 1);
+  const [picked, setPicked] = useState<number | null>(null);
+  const total = questions.length;
+  const finished = index >= total;
+  const q = questions[index];
+  const restart = (t: QuizTopic | 'all' = topic) => {
+    setTopic(t);
+    setRound((r) => r + 1);
+    setIndex(0);
+    setScore(0);
+    setPicked(null);
   };
-  return <div className="col">{finished ? <h3>{tr('Kết quả: {0}/{1} câu đúng', score, QUIZ.length)}</h3> : <>
-    <p>{tr('Câu {0}/{1}', index + 1, QUIZ.length)}</p><h3>{tr(QUIZ[index].prompt)}</h3>
-    <div className="col">{QUIZ[index].options.map((option, choice) => <button key={option} className="btn secondary" onClick={() => answer(choice)}>{tr(option)}</button>)}</div>
-  </>}</div>;
+  const answer = (choice: number) => {
+    if (finished || picked !== null) return;
+    setPicked(choice);
+    if (choice === q.answer) setScore((v) => v + 1);
+    // hiện đúng/sai một chút rồi sang câu sau
+    setTimeout(() => {
+      setPicked(null);
+      setIndex((v) => v + 1);
+    }, 900);
+  };
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <div className="quiz-topics">
+        {[{ id: 'all' as const, label: 'Tất cả|All' }, ...QUIZ_TOPICS].map((t) => (
+          <button key={t.id} className={`chip ${topic === t.id ? 'active' : ''}`} onClick={() => restart(t.id)}>
+            {pickLang(t.label, LANG)}
+          </button>
+        ))}
+      </div>
+      {finished ? (
+        <div className="col" style={{ alignItems: 'center', gap: 10, padding: '12px 0' }}>
+          <span style={{ fontSize: 40 }} aria-hidden>{score >= total * 0.8 ? '🏆' : score >= total / 2 ? '👍' : '📚'}</span>
+          <h3 style={{ margin: 0 }}>{tr('Kết quả: {0}/{1} câu đúng', score, total)}</h3>
+          <button className="btn" onClick={() => restart()}>{tr('Làm bộ câu hỏi khác')}</button>
+        </div>
+      ) : (
+        <>
+          <div className="row between small">
+            <span className="muted">{tr('Câu {0}/{1}', index + 1, total)}</span>
+            <b>✅ {score}</b>
+          </div>
+          <div className="progress"><span style={{ width: `${(index / total) * 100}%` }} /></div>
+          <h3 style={{ margin: '4px 0' }}>{q.prompt}</h3>
+          <div className="quiz-options">
+            {q.options.map((option, choice) => {
+              const state = picked === null ? '' : choice === q.answer ? 'right' : choice === picked ? 'wrong' : 'dim';
+              return (
+                <button key={option} className={`quiz-option ${state}`} disabled={picked !== null} onClick={() => answer(choice)}>
+                  <span className="quiz-letter" aria-hidden>{'ABCD'[choice]}</span>
+                  <span>{option}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
 function MemoryBattle() {

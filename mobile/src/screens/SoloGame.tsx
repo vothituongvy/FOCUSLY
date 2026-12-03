@@ -2,9 +2,10 @@ import { useBackToClose } from '../backToClose';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
-import { Button, Card, H3, Muted, Row } from '../components/ui';
+import { Button, Card, Chip, Chips, H3, Muted, ProgressBar, Row } from '../components/ui';
 import { colors } from '../theme';
-import { tr } from '../i18n';
+import { LANG, tr } from '../i18n';
+import { makeQuiz, pickLang, QUIZ_TOPICS, type QuizTopic } from '../quizBank';
 
 export type SoloGameId = 'tictactoe' | 'rps' | 'quiz' | 'memory' | 'connect4' | 'word' | 'number' | 'team_puzzle';
 
@@ -19,16 +20,7 @@ const TITLES: Record<SoloGameId, string> = {
   team_puzzle: 'Giải đố đồng đội',
 };
 
-const QUIZ = [
-  { prompt: 'HTML dùng chủ yếu để làm gì?', options: ['Tạo cấu trúc trang web', 'Nén ảnh', 'Quản lý cơ sở dữ liệu', 'Mã hóa video'], answer: 0 },
-  { prompt: 'Từ trái nghĩa gần nhất với “ancient” là gì?', options: ['Hiện đại', 'Yên tĩnh', 'Nặng', 'Hẹp'], answer: 0 },
-  { prompt: 'Nước đóng băng ở nhiệt độ nào theo thang Celsius?', options: ['0°', '10°', '32°', '100°'], answer: 0 },
-  { prompt: 'Một tuần có bao nhiêu ngày?', options: ['5', '6', '7', '8'], answer: 2 },
-  { prompt: 'CPU là viết tắt của cụm nào?', options: ['Bộ xử lý trung tâm', 'Tiện ích nguồn máy tính', 'Người dùng chương trình lõi', 'Máy in trung tâm'], answer: 0 },
-  { prompt: '“Reliable” có nghĩa gần nhất là gì?', options: ['Đáng tin cậy', 'Ồn ào', 'Xa xôi', 'Đắt đỏ'], answer: 0 },
-  { prompt: 'Hành tinh nào gần Mặt Trời nhất?', options: ['Sao Thủy', 'Sao Kim', 'Trái Đất', 'Sao Hỏa'], answer: 0 },
-  { prompt: 'Tam giác có bao nhiêu cạnh?', options: ['2', '3', '4', '5'], answer: 1 },
-];
+// Đố vui: lấy từ ngân hàng câu hỏi chung (quizBank.ts)
 
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const PAIRS = ['🍎', '🐱', '🚀', '🌈', '🎸', '⚽', '🐢', '🍩'];
@@ -114,7 +106,10 @@ export function SoloGame({ game, onBack }: { game: SoloGameId; onBack: () => voi
                   game === 'word' ? <WordBattle key={resetKey} /> :
                     game === 'number' ? <NumberChallenge key={resetKey} /> :
                       <TeamPuzzle key={resetKey} />}
-        <Button variant="secondary" title={tr('Chơi lại')} onPress={() => setResetKey((value) => value + 1)} />
+        {/* Tách khỏi các nút trong ván (đáp án, ô cờ…) để không nhầm */}
+        <View style={{ borderTopWidth: 1, borderStyle: 'dashed', borderColor: colors.border, paddingTop: 8, alignItems: 'center' }}>
+          <Button small variant="ghost" icon="repeat" title={tr('Ván mới')} onPress={() => setResetKey((value) => value + 1)} />
+        </View>
       </Card>
     </View>
   );
@@ -170,19 +165,86 @@ function RockPaperScissors() {
   </View>;
 }
 
+const QUIZ_LEN = 10;
 function QuickQuiz() {
+  const [topic, setTopic] = useState<QuizTopic | 'all'>('all');
+  const [round, setRound] = useState(0);
+  const questions = useMemo(() => makeQuiz(QUIZ_LEN, LANG, topic), [topic, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const finished = index >= QUIZ.length;
-  const answer = (choice: number) => {
-    if (finished) return;
-    if (choice === QUIZ[index].answer) setScore((value) => value + 1);
-    setIndex((value) => value + 1);
+  const [picked, setPicked] = useState<number | null>(null);
+  const total = questions.length;
+  const finished = index >= total;
+  const q = questions[index];
+  const restart = (t: QuizTopic | 'all' = topic) => {
+    setTopic(t);
+    setRound((r) => r + 1);
+    setIndex(0);
+    setScore(0);
+    setPicked(null);
   };
-  return <View style={{ gap: 8 }}>{finished ? <H3>{tr('Kết quả: {0}/{1} câu đúng', score, QUIZ.length)}</H3> : <>
-    <Muted>{tr('Câu {0}/{1}', index + 1, QUIZ.length)}</Muted><H3>{tr(QUIZ[index].prompt)}</H3>
-    {QUIZ[index].options.map((option, choice) => <Button key={option} variant="secondary" title={tr(option)} onPress={() => answer(choice)} />)}
-  </>}</View>;
+  const answer = (choice: number) => {
+    if (finished || picked !== null) return;
+    setPicked(choice);
+    if (choice === q.answer) setScore((v) => v + 1);
+    setTimeout(() => {
+      setPicked(null);
+      setIndex((v) => v + 1);
+    }, 900);
+  };
+  return (
+    <View style={{ gap: 10 }}>
+      <Chips>
+        {[{ id: 'all' as const, label: 'Tất cả|All' }, ...QUIZ_TOPICS].map((t) => (
+          <Chip key={t.id} label={pickLang(t.label, LANG)} active={topic === t.id} onPress={() => restart(t.id)} />
+        ))}
+      </Chips>
+      {finished ? (
+        <View style={{ alignItems: 'center', gap: 10, paddingVertical: 12 }}>
+          <Text style={{ fontSize: 40 }}>{score >= total * 0.8 ? '🏆' : score >= total / 2 ? '👍' : '📚'}</Text>
+          <H3>{tr('Kết quả: {0}/{1} câu đúng', score, total)}</H3>
+          <Button title={tr('Làm bộ câu hỏi khác')} onPress={() => restart()} />
+        </View>
+      ) : (
+        <>
+          <Row style={{ flexWrap: 'nowrap' }}>
+            <Muted style={{ flex: 1 }}>{tr('Câu {0}/{1}', index + 1, total)}</Muted>
+            <Text style={{ color: colors.text, fontWeight: '800' }}>✅ {score}</Text>
+          </Row>
+          <ProgressBar value={index / total} />
+          <H3>{q.prompt}</H3>
+          {q.options.map((option, choice) => {
+            const right = picked !== null && choice === q.answer;
+            const wrong = picked !== null && choice === picked && choice !== q.answer;
+            return (
+              <Pressable
+                key={option}
+                disabled={picked !== null}
+                onPress={() => answer(choice)}
+                accessibilityRole="button"
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: 12,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  borderColor: right ? colors.success : wrong ? colors.danger : colors.border,
+                  backgroundColor: right ? colors.successSoft : wrong ? colors.dangerSoft : pressed ? colors.markerSoft : colors.surface2,
+                  opacity: picked !== null && !right && !wrong ? 0.5 : 1,
+                })}
+              >
+                <View style={{ width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
+                  <Text style={{ fontWeight: '800', color: colors.text, fontSize: 13 }}>{'ABCD'[choice]}</Text>
+                </View>
+                <Text style={{ flex: 1, color: colors.text, fontSize: 15 }}>{option}</Text>
+              </Pressable>
+            );
+          })}
+        </>
+      )}
+    </View>
+  );
 }
 
 function MemoryBattle() {
